@@ -929,7 +929,7 @@ function shellDraw(c,s){{const im=SHIMG[s.t];if(im&&im.complete&&im.naturalWidth
   c.beginPath();for(let k=0;k<5;k++){const a=Math.PI+.5+k/4*(Math.PI-1);c.moveTo(0,4);c.lineTo(Math.cos(a)*6.5,Math.sin(a)*5.5)}c.stroke();c.restore();if(Math.sin(time*4+s.i)>.8){circ(c,p.x+7,p.y-11,2.2,'#fff')}}
 
 function drawB(c,bb,p,nt,u=bu(bb),t=time){const it=IT[bb.id],z=it.sz,s=SC[u],k=L.length;
-  if(bb.nb&&busy(bb)){shadow(c,p.x,p.y+4,40*z);scaff(c,bb,p,it,z,0);return}
+  if(busy(bb)){shadow(c,p.x,p.y+4,40*z);scaff(c,bb,p,it,z,0);return}
   if(sprOf(bb.id,u)){shadow(c,p.x,p.y+4,40*z+u*3);drawSpr(c,bb.id,u,p.x,p.y,bb.r);if(nt>.2)L.push([p.x-SPRDEF[bb.id][u]*.3,p.y-sprH(bb.id,u)*.45,45]);if(busy(bb))scaff(c,bb,p,it,z,sprH(bb.id,u)-14);return}
   c.save();c.translate(p.x,p.y);c.scale(PS,PS);c.translate(-p.x,-p.y);
   if(u>=2){D.palm(c,p.x-30*z,p.y-9*z,t);D.palm(c,p.x+28*z,p.y-11*z,t)}
@@ -940,20 +940,14 @@ function drawB(c,bb,p,nt,u=bu(bb),t=time){const it=IT[bb.id],z=it.sz,s=SC[u],k=L
   c.restore();for(let i=k;i<L.length;i++){L[i]=[p.x+(L[i][0]-p.x)*PS,p.y+(L[i][1]-p.y)*PS,L[i][2]]}
   if(busy(bb))scaff(c,bb,p,it,z,it.h*s*PS)}
 function scaff(c,bb,p,it,z,h){const t=time,base=p.y+TH*z/2-4,ok=SCAF.complete&&SCAF.naturalWidth,seed=bb.x*7+bb.y*13;
-  // polvo en la base
-  for(let k=0;k<4;k++){const ph=(t*.55+k/4+seed*.01)%1,sx=p.x+(k%2?1:-1)*(18+k*6)*z*(.6+ph*.6),sy=base-2-ph*10,r=(5+ph*9)*Math.min(1.4,z);c.globalAlpha=(1-ph)*.55;circ(c,sx,sy,r,'#efe2c4');c.globalAlpha=1}
   let top;
-  if(ok){const w=(bb.nb?80:72)*z,hh0=w*SCAF.height/SCAF.width,hh=bb.nb?hh0:Math.max(hh0*.8,Math.min(h+8,hh0*1.25));if(!bb.nb)c.globalAlpha=.78;c.drawImage(SCAF,p.x-w/2,base-hh,w,hh);c.globalAlpha=1;top=bb.nb?base-hh:Math.min(base-hh,p.y-h)}
+  if(ok){const w=80*z,hh0=w*SCAF.height/SCAF.width,hh=bb.nb?hh0:Math.max(hh0*.8,Math.min(h+8,hh0*1.25));c.drawImage(SCAF,p.x-w/2,base-hh,w,hh);top=base-hh}
   else{top=p.y-(bb.nb?50:h)}
-  // chispas de martillazo
-  const cyc=(t*1.4+seed*.13)%1,hx=p.x+Math.sin(seed+Math.floor(t*1.4))*18*z,hy=top+((Math.floor(t*1.4)*37+seed)%30)+12;
-  if(cyc<.35){const e=cyc/.35;c.strokeStyle='#ffd54a';c.lineWidth=2;c.globalAlpha=1-e;c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+.3,r1=3+e*4,r2=6+e*9;c.moveTo(hx+Math.cos(a)*r1,hy+Math.sin(a)*r1);c.lineTo(hx+Math.cos(a)*r2,hy+Math.sin(a)*r2)}c.stroke();c.globalAlpha=1;
-    if(cyc<.12){c.font='bold 11px "Lilita One",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#4a2810';c.strokeText('¡toc!',hx+14,hy-8);c.fillStyle='#fff';c.fillText('¡toc!',hx+14,hy-8)}}
   // cartel de madera con el tiempo y la barra
   const tot=bb.uT||30000,f=Math.max(0,Math.min(1,1-(bb.ut-Date.now())/tot)),tt=fmtS(bb.ut-Date.now());
   c.font='14px "Lilita One",sans-serif';c.textAlign='center';const tw=c.measureText(tt).width,W=tw+32,H=22,bx=p.x-W/2,by=top-34;
   c.beginPath();c.roundRect(bx,by,W,H,9);const g=c.createLinearGradient(0,by,0,by+H);g.addColorStop(0,'#d99a55');g.addColorStop(1,'#9a6430');c.fillStyle=g;c.fill();c.lineWidth=2;c.strokeStyle='#4a2810';c.stroke();
-  if(HGI.complete&&HGI.naturalWidth){c.save();c.translate(bx+11,by+H/2);c.rotate(Math.sin(t*3)*.25);c.drawImage(HGI,-7,-9,14,18);c.restore()}
+  if(HGI.complete&&HGI.naturalWidth){c.drawImage(HGI,bx+4,by+2,14,18)}
   c.lineWidth=3;c.strokeStyle='#4a2810';c.strokeText(tt,bx+20+tw/2,by+16);c.fillStyle='#fff';c.fillText(tt,bx+20+tw/2,by+16);
   const bw=Math.max(46,W-6),bx2=p.x-bw/2,by2=by+H+3;c.beginPath();c.roundRect(bx2,by2,bw,8,4);c.fillStyle='#4a2810';c.fill();c.beginPath();c.roundRect(bx2+2,by2+2,(bw-4)*f,4,2);c.fillStyle='#8fe05e';c.fill()}
 const SCAF=new Image();SCAF.src='ui/en_scaf.webp';const HGI=new Image();HGI.src='ui/en_hour.webp';
