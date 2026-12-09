@@ -469,7 +469,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .vcard.gem{background:linear-gradient(#f2fbff,#cdeefb);border-color:#58b6d8;box-shadow:0 3px 0 #2f7f9e}
 .vic{width:84px;height:84px;display:grid;place-items:center;font-size:52px;line-height:1}.vic img{max-width:84px;max-height:84px}
 .vcard b{font:400 18px "Lilita One";color:#7a3b1c}.vcard small{font-weight:700;font-size:13px;color:#7a5a32;min-height:2.6em;line-height:1.3}
-.vbtn{font-size:16px!important;min-height:2.3em!important;display:inline-flex;align-items:center;gap:4px}.vbtn .shell,.vbtn .dia{width:20px;height:20px;display:inline-block}
+.vbtn{font-size:16px!important;min-height:2.3em!important;display:inline-flex;align-items:center;gap:4px}.vbtn .shell,.vbtn .dia,.vbtn .bk{width:20px;height:20px;display:inline-block}.bk{display:inline-block;width:20px;height:20px;background:url(ui/jz_basket.webp) center/contain no-repeat;vertical-align:middle}
+.vbk{display:flex;align-items:center;gap:12px;background:#fff3c4;border:2px solid #e2b64e;border-radius:14px;padding:8px 14px}.vbk img{width:52px}.vbk b{display:block;font:400 18px "Lilita One";color:#7a3b1c}.vbk small{font-weight:700;color:#8a5a2b;font-size:13px}
 @media(max-width:600px){.vgrid{grid-template-columns:1fr 1fr;gap:8px}.vic{width:60px;height:60px;font-size:38px}.vic img{max-width:60px;max-height:60px}.vcard b{font-size:15px}.vhead b{font-size:20px}}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
@@ -560,12 +561,13 @@ const JZ=[
  {id:'arcoiris',n:'Zumo arcoíris',col:'linear-gradient(#ff5a5f,#ffd23f,#6cc644,#3aa6d6)',fr:'arco',b:1,t:2400,need:3,cost:{f:80,c:1500,sh:8}}];
 const jzS=()=>{S.jz=S.jz||{k:['naranja'],r:null};return S.jz};
 const jzBonus=()=>{const z=jzS();let m=0;for(const j of JZ)if(z.k.includes(j.id))m=Math.max(m,j.b);return m};
-const CHARMS=[{id:'happy',n:'Amuleto de felicidad',cost:8,txt:'Todos los turistas felices al instante',em:'😊'},
- {id:'pine',n:'Piña de oro',cost:12,txt:'Monedas ×2 durante 90 segundos',em:'🍍'},
- {id:'tide',n:'Concha de la marea',cost:6,txt:'La marea deja 5 conchas en la playa',em:'🐚'},
- {id:'drum',n:'Tambor tiki',cost:10,txt:'Llama a un turista VIP ahora mismo',em:'🥁'},
- {id:'forge',n:'Antorcha de los obreros',cost:15,txt:'Las obras en marcha tardan la mitad',em:'🔨'},
- {id:'idol',n:'Ídolo de diamante',cost:5,dia:1,txt:'Monedas ×3 durante 5 minutos',em:'💎'}];
+const BK_FRUIT=10,BK_COST=3;
+const CHARMS=[{id:'happy',n:'Amuleto de felicidad',cost:3,txt:'Todos los turistas felices al instante',em:'😊'},
+ {id:'pine',n:'Piña de oro',cost:3,txt:'Monedas ×2 durante 90 segundos',em:'🍍'},
+ {id:'tide',n:'Concha de la marea',cost:3,txt:'La marea deja 5 conchas en la playa',em:'🐚'},
+ {id:'drum',n:'Tambor tiki',cost:3,txt:'Llama a un turista VIP ahora mismo',em:'🥁'},
+ {id:'forge',n:'Antorcha de los obreros',cost:3,txt:'Las obras en marcha tardan la mitad',em:'🔨'},
+ {id:'idol',n:'Ídolo de diamante',cost:3,dia:1,txt:'Monedas ×3 durante 5 minutos',em:'💎'}];
 let idolT=0;
 const EXP=[{cost:400,lvl:2},{cost:1000,lvl:3},{cost:2200,lvl:5}];
 const SHIRTS=['#ff5a5f','#ffd166','#06d6a0','#118ab2','#f78c6b','#c77dff','#ffffff'],SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#ffdbac'];
@@ -633,7 +635,7 @@ const MIS=[
  {t:'Talla tu primer tiki en el Taller',ok:()=>(S.carved||0)>=1,r:200,sh:2},
  {t:'Abre una heladería',ids:['ice'],ok:()=>count('ice')>=1,r:350},
  {t:'Coloca 3 tótems tiki',ids:['totem','totem2','totem3'],ok:()=>count('totem')+count('totem2')+count('totem3')>=3,r:400},
- {t:'Lanza un amuleto al volcán',ok:()=>(S.charms||0)>=1,r:300},
+ {t:'Haz una ofrenda al volcán',ok:()=>(S.charms||0)>=1,r:300},
  {t:'Monta 2 barbacoas',ids:['food'],ok:()=>count('food')>=2,r:400},
  {t:'Construye una piscina',ids:['pool'],ok:()=>count('pool')>=1,r:600},
  {t:'Recoge 2.000 monedas de tus atracciones',ok:()=>ic('col')>=2000,r:500},
@@ -714,13 +716,14 @@ function showCtx(bb){CTXB=bb;const it=IT[bb.id],u=bu(bb),up=!!UPN[bb.id],back=Ma
   const ic=(c,t)=>`<i style="background:${c}">${t}</i>`;
   $('ctx').innerHTML=`<h3>${bname(bb)}<span class="lvl">${up?`Nivel ${u+1} de ${maxU(bb)}`:'Decoración'}${bz?' · en obras':''}</span></h3>
    <button id="cUp" ${(up&&u<maxU(bb)-1)||bz?'':'disabled'}>${ic('#5fae2e','★')}${bz?'Ver obra':u>=maxU(bb)-1&&up?'Nivel máximo':up?'Mejorar':'No se mejora'}</button>
+   ${bb.id==='fruit'?`<button id="cBk"${(S.fruit||0)<BK_FRUIT?' disabled':''}><i style="background:#fff4dc url(ui/jz_basket.webp) center/90% no-repeat"></i>Preparar cesta · ${BK_FRUIT} frutas</button>`:''}
    ${bb.id==='juice'?`<button id="cJz"><i style="background:#fff4dc url(ui/jz_book.webp) center/90% no-repeat"></i>Recetas de zumo${S.jz&&S.jz.r&&S.jz.r.end<=Date.now()?' · ¡lista!':''}</button>`:''}
    <button id="cIn">${ic('#e2b64e','i')}Información</button>
    <button id="cMv">${ic('#118ab2','✥')}Mover</button>
    <button id="cRo">${ic('#c77dff','↻')}Rotar</button>
    <button id="cSl" class="dang">${ic('#e2574c','$')}Vender · +${back}</button>`;
   $('ctx').classList.add('on');placeCtx();
-  $('cUp').onclick=()=>{closeCtx();showB(bb)};if($('cJz'))$('cJz').onclick=()=>{closeCtx();showJuice(bb)};$('cIn').onclick=()=>{closeCtx();showInfo(bb)};
+  $('cUp').onclick=()=>{closeCtx();showB(bb)};if($('cBk'))$('cBk').onclick=()=>{makeBasket(bb);showCtx(bb)};if($('cJz'))$('cJz').onclick=()=>{closeCtx();showJuice(bb)};$('cIn').onclick=()=>{closeCtx();showInfo(bb)};
   $('cMv').onclick=()=>{closeCtx();tool='move';moving=bb;buildShop();toast('Toca donde quieras colocarlo · Esc para cancelar')};
   $('cRo').onclick=()=>{bb.r=!bb.r;save()};
   let ok=0;$('cSl').onclick=()=>{if(!ok){ok=1;$('cSl').lastChild.textContent='¿Seguro? Pulsa otra vez';return}collect(bb);S.coins+=back;S.b.splice(S.b.indexOf(bb),1);reocc();toast(`Vendido: +${back} monedas`);closeCtx();save();hud();buildShop()}}
@@ -993,9 +996,8 @@ function volFX(c){const v=craterW(),t=time,e=erupt>0,lg=e?1:.55+Math.sin(t*2)*.2
 function boatW(){return ipx(ISLAND.boat[0],ISLAND.boat[1])}
 function boatHit(w){const b=boatW();return Math.hypot(w.x-b.x,(w.y-b.y)*1.4)<48}
 function volHit(w){const v=craterW();return Math.abs(w.x-v.x)<120&&w.y>v.y-30&&w.y<v.y+110}
-function showVolcano(){const cost=ch=>costOf(ch);modal(`<h2>${ISLAND.vol}</h2><p style="font-weight:800;margin:4px 0 12px">${ISLAND.perk}</p><div class="ul" style="padding-right:18px"><span class="burst"></span><p>Echa un amuleto al volcán:</p>${CHARMS.map(ch=>`<p>${ch.n}: ${ch.txt}. <b>${cost(ch)} conchas</b></p>`).join('')}</div><div class="btns">${CHARMS.map(ch=>`<button class="b3 ${ch.id==='happy'?'g':'r'}" data-ch="${ch.id}" ${S.shells>=cost(ch)?'':'disabled'}>${ch.n}</button>`).join('')}</div>`);
-  $('parch').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{closeM();charm(CHARMS.find(k=>k.id===b.dataset.ch))})}
-const costOf=ch=>ch.dia?ch.cost:PERK.sacred?Math.ceil(ch.cost/2):ch.cost;
+function showVolcano(){tab='amul';buildShop();shopOpen(true)}
+const costOf=ch=>PERK.sacred?Math.max(2,ch.cost-1):ch.cost;
 function showWelcome(){modal(`<h2>¡Bienvenido a ${esc(islNm())}!</h2><div class="exgrid"><canvas id="wlc" width="480" height="320"></canvas><div><p style="font-weight:800;margin-top:0">Tu isla tiene el <b style="color:#b8352b">${ISLAND.vol}</b>:</p><div class="req" style="color:#7a1f12">${ISLAND.perk}</div><p>Construye cabañas y atracciones, y haz felices a tus turistas.</p><div class="btns"><button class="b3 g" id="mGo">¡A jugar!</button></div></div></div>`);$('mGo').onclick=closeM;
   const draw=()=>{const cv2=$('wlc');if(!cv2)return;if(!ISIMG){setTimeout(draw,200);return}const c=cv2.getContext('2d'),sc=Math.min(480/ISLAND.w,320/ISLAND.h);c.drawImage(ISIMG,(480-ISLAND.w*sc)/2,(320-ISLAND.h*sc)/2,ISLAND.w*sc,ISLAND.h*sc)};draw()}
 // isla prerenderizada
@@ -1166,10 +1168,10 @@ function click(sx,sy){const w=toWorld(sx,sy),t=toTile(w);
     const bb=OCC.get(t.x+','+t.y);if(bb&&!collect(bb))showCtx(bb)}
 function expand(){const e=EXP[S.ring];if(!e){toast('Tu isla ya está al máximo');return}if(S.lvl<e.lvl){toast(`Necesitas nivel ${e.lvl} para ampliar`);return}if(S.coins<e.cost){toast(`Necesitas ${e.cost} monedas`);return}
   S.coins-=e.cost;S.ring++;buildIsland();toast('¡Isla ampliada! Nuevo terreno disponible');gain(30);tool=null;save();hud();buildShop()}
-function charm(ch){const cc=costOf(ch);if(ch.dia){if((S.dia||0)<cc){toast(`Necesitas ${cc} diamantes`);return}}else if(S.shells<cc){toast(`Necesitas ${cc} conchas. Búscalas en la playa`);return}
+function charm(ch){const cc=costOf(ch);if((S.bk||0)<cc){toast(`Necesitas ${cc} cestas de fruta. Prepáralas en el puesto de fruta`);return}if(ch.dia&&(S.dia||0)<ch.dia){toast(`Necesitas ${ch.dia} diamante`);return}
   if(ch.id==='drum'&&G.some(g=>g.vip)){toast('Ya hay un turista VIP en tu isla');return}
   if(ch.id==='forge'&&!S.b.some(busy)){toast('No tienes ninguna obra en marcha');return}
-  if(ch.dia)S.dia-=cc;else S.shells-=cc;S.charms=(S.charms||0)+1;erupt=4;
+  S.bk-=cc;if(ch.dia)S.dia-=ch.dia;S.charms=(S.charms||0)+1;erupt=4;
   if(ch.id==='happy')G.forEach(g=>g.hp=100);else if(ch.id==='pine')pineT=90;else if(ch.id==='idol')idolT=300;
   else if(ch.id==='tide'){for(let k=0;k<5;k++)addShell()}else if(ch.id==='drum'){vipT=0;vipTick(0)}
   else if(ch.id==='forge'){const n=Date.now();for(const b of S.b)if(busy(b))b.ut=n+(b.ut-n)/2}toast(`¡El volcán acepta tu ${ch.n.toLowerCase()}! ${ch.txt}`);save();hud();buildShop()}
@@ -1356,11 +1358,15 @@ function showJuice(){jzTick();const z=jzS(),lv=jzMax();
 
 function shopOpen(o){$('shopP').classList.toggle('open',o);$('shopBg').classList.toggle('on',o);$('shopBtn').classList.toggle('on',o)}
 $('shopBtn').onclick=()=>shopOpen(!$('shopP').classList.contains('open'));$('shopX').onclick=()=>shopOpen(false);$('shopBg').onclick=()=>shopOpen(false);
+function makeBasket(bb){if((S.fruit||0)<BK_FRUIT){toast(`Necesitas ${BK_FRUIT} frutas para una cesta`);return}S.fruit-=BK_FRUIT;S.bk=(S.bk||0)+1;
+  const p=center(bb);FX.push({x:p.x,y:p.y-hgt(bb)-10,t:0,txt:'+1 cesta',col:'#ffd166'});gain(3);save();hud();buildShop();toast(`¡Cesta de fruta lista! Tienes ${S.bk}. Ofrécelas en el volcán`)}
+
 // ---- ventana del volcán ----
 function volcHTML(){const act=[pineT>0?`🍍 Piña de oro · ${Math.ceil(pineT)} s`:'',idolT>0?`💎 Ídolo de diamante · ${fmtS(idolT*1000)}`:''].filter(Boolean);
   return `<div class="volc"><div class="vhead"><div><b>${ISLAND.vol}</b><span>${ISLAND.perk}</span></div><p>Echa ofrendas al volcán y los dioses tiki te recompensarán.</p></div>
+   <div class="vbk"><img src="ui/jz_basket.webp" alt=""><div><b>Tienes ${S.bk||0} ${(S.bk||0)===1?'cesta':'cestas'} de fruta</b><small>Prepara cestas en el puesto de fruta: ${BK_FRUIT} frutas = 1 cesta. Cada ofrenda cuesta ${BK_COST} cestas.</small></div></div>
    ${act.length?`<div class="vact">${act.map(a=>`<span>${a}</span>`).join('')}</div>`:''}
-   <div class="vgrid">${CHARMS.map(ch=>{const c=costOf(ch),ok=ch.dia?(S.dia||0)>=c:S.shells>=c;return `<div class="vcard${ch.dia?' gem':''}"><div class="vic"><img src="ui/vo_${ch.id}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${ch.em}'}))"></div><b>${ch.n}</b><small>${ch.txt}</small><button class="b3 ${ok?'g':'r'} vbtn" data-of="${ch.id}" ${ok?'':'disabled'}>Ofrecer · ${c}<span class="${ch.dia?'dia':'shell'}"></span></button></div>`}).join('')}</div></div>`}
+   <div class="vgrid">${CHARMS.map(ch=>{const c=costOf(ch),ok=(S.bk||0)>=c&&(!ch.dia||(S.dia||0)>=ch.dia);return `<div class="vcard${ch.dia?' gem':''}"><div class="vic"><img src="ui/vo_${ch.id}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${ch.em}'}))"></div><b>${ch.n}</b><small>${ch.txt}</small><button class="b3 ${ok?'g':'r'} vbtn" data-of="${ch.id}" ${ok?'':'disabled'}>Ofrecer · ${c}<span class="bk"></span>${ch.dia?` + ${ch.dia}<span class="dia"></span>`:''}</button></div>`}).join('')}</div></div>`}
 setInterval(()=>{const v=document.querySelector('.vact');if(!v)return;const act=[pineT>0?`🍍 Piña de oro · ${Math.ceil(pineT)} s`:'',idolT>0?`💎 Ídolo de diamante · ${fmtS(idolT*1000)}`:''].filter(Boolean);v.innerHTML=act.map(a=>`<span>${a}</span>`).join('')},1000);
 
 // ---- cofres sorpresa ----
