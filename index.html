@@ -1244,6 +1244,7 @@ function updOne(k,dt){const w=WK[k];
   if(!wOn(k)){if(w.g){w.g=null;toast(w.done);workUI()}return}
   if(!w.g)w.g={x:SPAWN.x+.5,y:SPAWN.y+.5,tx:0,ty:0,path:[],st:'idle',t:0,ph:Math.random()*6,vx:0,vy:1,tb:null,face:1};
   const g=w.g;
+  if(g.isl!==S.isl||!walkT(Math.floor(g.x),Math.floor(g.y))){Object.assign(g,{x:SPAWN.x+.5,y:SPAWN.y+.5,path:[],st:'idle',tb:null,isl:S.isl})}
   if(g.st==='pick'){g.t-=dt;if(g.t<=0){if(g.tb&&w.alive(g.tb)){w.act(g.tb);S[k+'N']=(S[k+'N']||0)+1}g.st='carry';g.t=1.2}return}
   if(g.st==='carry'){g.t-=dt;if(g.t<=0)g.st='idle';return}
   if(g.st==='rest'){g.t-=dt;if(g.t>0)return;g.st='idle'}
