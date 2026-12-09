@@ -94,7 +94,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="mapbtns"><button class="hb" id="zin" aria-label="Acercar" title="Acercar">+</button><button class="hb" id="zout" aria-label="Alejar" title="Alejar">−</button><button class="hb wkb" id="gardBtn" title="Jardinero: recoge la fruta por ti" aria-label="Jardinero"><i></i><span>Jardinero</span></button><button class="hb wkb" id="trashBtn" title="Barrendero: recoge la basura por ti" aria-label="Barrendero"><i></i><span>Barrendero</span></button><button class="hb" id="musBtn" aria-label="Música" title="Música" aria-expanded="false"></button><div class="volpop" id="volPop"><b>Música</b><input type="range" id="volR" min="0" max="100" step="1" aria-label="Volumen de la música"><span id="volT">35%</span></div></div>
   <div class="corner bc"><button class="islbtn" id="islBtn" aria-label="Mis islas"><img src="ui/n_islands.webp" alt=""><span>Mis islas <b id="islCnt"></b></span></button></div>
   <div class="corner bl"><button class="sq lbl big" id="shopBtn" aria-label="Tienda"><span>Tienda</span></button><button class="sq lbl" id="giftBtn" aria-label="Regalos"><span>Regalos</span></button><button class="sq lbl" id="volBtn" aria-label="Volcán"><span>Volcán</span></button><button class="sq lbl" id="fishBtn" aria-label="Pescar"><span id="fishL">Pescar</span><b class="nb" id="fishDot" hidden></b></button></div>
-  <div class="corner br"><button class="sq lbl" id="moreBtn" aria-label="Más"><span>Más</span><b class="nb" id="moreDot" hidden>!</b></button><button class="sq lbl" id="rankBtn" title="Ranking semanal" aria-label="Ranking semanal"><span>Ranking</span></button><button class="sq lbl" id="helpBtn" title="Ayuda" aria-label="Ayuda"><span>Ayuda</span></button><button class="sq lbl big" id="friendsBtn"><span>Entrar</span></button></div>
+  <div class="corner br"><button class="sq lbl" id="moreBtn" aria-label="Más"><span>Más</span><b class="nb" id="moreDot" hidden>!</b></button><button class="sq lbl" id="rankBtn" title="Ranking del día" aria-label="Ranking del día"><span>Ranking</span></button><button class="sq lbl" id="helpBtn" title="Ayuda" aria-label="Ayuda"><span>Ayuda</span></button><button class="sq lbl big" id="friendsBtn"><span>Entrar</span></button></div>
   <div class="toasts" id="toasts"></div>
   <div class="ctx" id="ctx"></div>
   <div class="hint">Toca a un turista triste para darle un raspado (10 monedas)<br>Arrastra para mover · rueda para zoom · Esc para soltar</div>
@@ -1786,24 +1786,24 @@ async function installApp(){if(isApp()){toast('¡Ya estás jugando desde la app!
   modal(`<h2>Instalar la app</h2><img src="icon-192.png" alt="" style="width:90px;border-radius:20px;box-shadow:0 3px 8px rgba(0,0,0,.3)"><div style="text-align:left;font-weight:800;line-height:1.5;margin-top:10px">${ios?'<p>En el iPhone, desde <b>Safari</b>:</p><p>1. Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</p><p>2. Elige <b>«Añadir a pantalla de inicio»</b>.</p><p>3. Pulsa <b>Añadir</b>. ¡Ya tienes el icono de Palmera!</p>':'<p>En el móvil, desde <b>Chrome</b>:</p><p>1. Pulsa el menú <b>⋮</b> (arriba a la derecha).</p><p>2. Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</p><p>3. Confirma. ¡Ya tienes el icono de Palmera!</p>'}</div><div class="btns"><button class="b3 g" id="instOk">Vale</button></div>`);$('instOk').onclick=closeM}
 
 // ---- ranking semanal ----
-const RKP=[{d:10,c:5000},{d:6,c:3000},{d:3,c:1500}];
-function wkLeft(){const end=(wkId()+1)*7*864e5-3*864e5;return end-Date.now()}
+const RKP=[{d:3,c:1500},{d:2,c:1000},{d:1,c:500}];
+function wkLeft(){const t=new Date();t.setHours(24,0,0,0);return t-Date.now()}
 async function rkFetch(w){const {data,error}=await SB.from('profiles').select('id,name,av,lvl,wk,wkp,pw,pwp').or(`wk.eq.${w},pw.eq.${w}`).limit(200);if(error)throw error;
   return (data||[]).map(p=>({...p,pts:p.wk===w?(p.wkp||0):(p.pwp||0)})).filter(p=>p.pts>0).sort((a,b)=>b.pts-a.pts)}
-async function showRank(){if(!SB||!ME){modal(`<h2>Ranking semanal</h2><p style="font-weight:700">Entra con tu cuenta (botón «Entrar») para competir con tus amigos.</p>`);return}
-  modal(`<h2>Ranking semanal</h2><p style="font-weight:700">Cargando…</p>`);await rkSync(true);
-  if(!rkCols){modal(`<h2>Ranking semanal</h2><p style="font-weight:700">Falta activar el ranking en la base de datos (Supabase → SQL Editor). Pídeselo a quien gestiona el juego.</p>`);return}
-  let L=[];try{L=await rkFetch(wkId())}catch(e){modal(`<h2>Ranking semanal</h2><p style="font-weight:700">No se ha podido cargar el ranking. Inténtalo en un rato.</p>`);return}
+async function showRank(){if(!SB||!ME){modal(`<h2>Ranking del día</h2><p style="font-weight:700">Entra con tu cuenta (botón «Entrar») para competir con tus amigos.</p>`);return}
+  modal(`<h2>Ranking del día</h2><p style="font-weight:700">Cargando…</p>`);await rkSync(true);
+  if(!rkCols){modal(`<h2>Ranking del día</h2><p style="font-weight:700">Falta activar el ranking en la base de datos (Supabase → SQL Editor). Pídeselo a quien gestiona el juego.</p>`);return}
+  let L=[];try{L=await rkFetch(wkId())}catch(e){modal(`<h2>Ranking del día</h2><p style="font-weight:700">No se ha podido cargar el ranking. Inténtalo en un rato.</p>`);return}
   const me=L.findIndex(p=>p.id===ME),av=p=>`ui/av_${AVS.includes(p.av)?p.av:'tiki'}.webp`,top=L.slice(0,3),medal=['🥇','🥈','🥉'];
   const pod=[1,0,2].map(i=>top[i]?`<div class="rkp rk${i+1}"><img src="${av(top[i])}" alt=""><b>${esc(top[i].name)}</b><span>${top[i].pts.toLocaleString('es-ES')} pts</span><i>${medal[i]}</i></div>`:'<div class="rkp empty"></div>').join('');
   const rows=L.slice(3,30).map((p,i)=>`<div class="rkr${p.id===ME?' me':''}"><em>${i+4}</em><img src="${av(p)}" alt=""><b>${esc(p.name)}</b><span>${p.pts.toLocaleString('es-ES')} pts</span></div>`).join('');
-  modal(`<h2>Ranking semanal</h2><div class="rkhead"><img src="ui/en_trophy.webp" alt=""><div><b>Termina en ${fmtT(wkLeft())}</b><small>Ganas puntos con todo lo que te da experiencia. Premios: 🥇 10 💎 · 🥈 6 💎 · 🥉 3 💎</small></div></div>
+  modal(`<h2>Ranking del día</h2><div class="rkhead"><img src="ui/en_trophy.webp" alt=""><div><b>Termina en ${fmtT(wkLeft())}</b><small>Cada día empieza de cero. Ganas puntos con todo lo que te da experiencia. Premios: 🥇 3 💎 · 🥈 2 💎 · 🥉 1 💎</small></div></div>
    <div class="rkpod">${pod}</div><div class="rklist">${rows||(L.length<=3?'':'')}</div>
-   <p class="rkme">${me>=0?`Vas <b>${me+1}º</b> con <b>${L[me].pts.toLocaleString('es-ES')}</b> puntos`:'Aún no tienes puntos esta semana. ¡Juega para entrar en el ranking!'}</p>`);
+   <p class="rkme">${me>=0?`Vas <b>${me+1}º</b> con <b>${L[me].pts.toLocaleString('es-ES')}</b> puntos`:'Aún no tienes puntos hoy. ¡Juega para entrar en el ranking!'}</p>`);
   $('parch').style.width='min(520px,100%)'}
 async function rkPrize(){if(!SB||!ME||!rkCols)return;const lw=wkId()-1;if(S.rkPaid===lw||S.pw!==lw||!(S.pwp>0))return;let L;try{L=await rkFetch(lw)}catch(e){return}
-  const i=L.findIndex(p=>p.id===ME);if(i<0)return;S.rkPaid=lw;const pr=RKP[i]||(i<10?{c:1000}:null);if(!pr){save();return}
-  S.dia=(S.dia||0)+(pr.d||0);S.coins+=pr.c;save();hud();modal(`<h2>¡Ranking de la semana pasada!</h2><img src="ui/en_trophy.webp" alt="" style="height:110px"><p style="font-weight:800;font-size:18px">Quedaste <b>${i+1}º</b> de ${L.length}.</p><p style="font-weight:800">Premio: ${pr.c.toLocaleString('es-ES')} monedas${pr.d?` y ${pr.d} diamantes 💎`:''}</p><div class="btns"><button class="b3 g" id="rkOk">¡Genial!</button></div>`);$('rkOk').onclick=closeM}
+  const i=L.findIndex(p=>p.id===ME);if(i<0)return;S.rkPaid=lw;const pr=RKP[i]||(i<10?{c:300}:null);if(!pr){save();return}
+  S.dia=(S.dia||0)+(pr.d||0);S.coins+=pr.c;save();hud();modal(`<h2>¡Ranking de ayer!</h2><img src="ui/en_trophy.webp" alt="" style="height:110px"><p style="font-weight:800;font-size:18px">Quedaste <b>${i+1}º</b> de ${L.length}.</p><p style="font-weight:800">Premio: ${pr.c.toLocaleString('es-ES')} monedas${pr.d?` y ${pr.d} diamantes 💎`:''}</p><div class="btns"><button class="b3 g" id="rkOk">¡Genial!</button></div>`);$('rkOk').onclick=closeM}
 $('rankBtn').onclick=showRank;
 
 // ---- cofres sorpresa ----
@@ -2001,7 +2001,8 @@ if(S.intro===0)setTimeout(()=>playStory('intro',()=>{S.intro=1;save()}),600);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SB=(window.SUPA_URL&&window.SUPA_KEY&&!/PEGA_AQUI/.test(window.SUPA_URL)&&window.supabase)?window.supabase.createClient(window.SUPA_URL,window.SUPA_KEY):null;
 let ME=null,MYNAME='',lastJson='',writing=false,syncT=null,liveT=null,lastSig='',visT=null;
-const wkId=()=>Math.floor((Date.now()+3*864e5)/(7*864e5));
+// el ranking es diario: el «periodo» es el día
+const wkId=()=>dayN();
 function wkRoll(){const w=wkId();if(S.wk!==w){if(S.wk!=null){S.pw=S.wk;S.pwp=S.wkp||0}S.wk=w;S.wkp=0}}
 let rkCols=true,rkAt=0;
 async function rkSync(force){if(!SB||!ME||(!force&&Date.now()-rkAt<15000))return;rkAt=Date.now();wkRoll();try{const {error}=await SB.from('profiles').update({wk:S.wk,wkp:S.wkp||0,pw:S.pw??null,pwp:S.pwp??null}).eq('id',ME);rkCols=!error}catch(e){rkCols=false}}
