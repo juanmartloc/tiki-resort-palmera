@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <button class="sq" id="misBtn" title="Misiones" aria-label="Misiones"><span class="nb" id="misDot" hidden>!</span></button>
   <button class="sq lbl" id="carveBtn" title="Taller tiki: talla y gana conchas" aria-label="Taller tiki"><span id="carveL">Taller</span></button>
   <button class="sq lbl" id="strkBtn" title="Premio diario" aria-label="Premio diario"><span id="strkL">Racha</span><b class="nb" id="strkDot" hidden>!</b></button>
+  <button class="sq lbl" id="whlBtn" title="Ruleta de la suerte" aria-label="Ruleta de la suerte"><span id="whlL">Ruleta</span><b class="nb" id="whlDot" hidden>!</b></button>
 </header>
 
 <style>
@@ -472,6 +473,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .vbtn{font-size:16px!important;min-height:2.3em!important;display:inline-flex;align-items:center;gap:4px}.vbtn .shell,.vbtn .dia,.vbtn .bk{width:20px;height:20px;display:inline-block}.bk{display:inline-block;width:20px;height:20px;background:url(ui/jz_basket.webp) center/contain no-repeat;vertical-align:middle}
 .vbk{display:flex;align-items:center;gap:12px;background:#fff3c4;border:2px solid #e2b64e;border-radius:14px;padding:8px 14px}.vbk img{width:52px}.vbk b{display:block;font:400 18px "Lilita One";color:#7a3b1c}.vbk small{font-weight:700;color:#8a5a2b;font-size:13px}
 @media(max-width:600px){.vgrid{grid-template-columns:1fr 1fr;gap:8px}.vic{width:60px;height:60px;font-size:38px}.vic img{max-width:60px;max-height:60px}.vcard b{font-size:15px}.vhead b{font-size:20px}}
+#whlBtn{position:absolute;right:8px;top:256px;width:70px;height:70px;background:url(ui/en_wheel.webp) center/contain no-repeat;border:0;box-shadow:none}
+#whlBtn span{font-size:13px;bottom:-12px}#whlBtn.ready{animation:bob 1.4s ease-in-out infinite}#whlBtn .nb{position:absolute;right:6px;top:2px}
+.whl{position:relative;width:min(330px,80vw);aspect-ratio:1;margin:0 auto 8px}
+.whl canvas{width:100%;height:100%;display:block;transform:rotate(var(--r,0deg));transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.whl .ptr{position:absolute;left:50%;top:-10px;width:34px;height:40px;transform:translateX(-50%);background:linear-gradient(#ff5a4a,#c8281c);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));z-index:2}
+.whl .hub{position:absolute;left:50%;top:50%;width:18%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe88a,#e0a800);border:4px solid #7a3b1c;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.wres{min-height:1.6em;font:400 20px "Lilita One";color:#7a3b1c;text-align:center;margin:0 0 8px}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1403,6 +1411,35 @@ function vipTick(dt){if(G.some(g=>g.vip)||document.hidden)return;vipT-=dt;if(vip
   toast('👑 ¡Ha llegado un turista VIP! Tócalo antes de que se vaya')}
 function vipTip(g){const k=1+(S.lvl||1)*.15,c=Math.round((120+Math.random()*120)*k),sh=Math.random()<.35?3:1;S.coins+=c;S.shells+=sh;S.vipN=(S.vipN||0)+1;g.vip=0;g.max=0;pickTarget(g);
   const p=iso(g.x,g.y);FX.push({x:p.x,y:p.y-70,t:0,txt:'+'+c,col:'#ffc83d'});FX.push({x:p.x+30,y:p.y-52,t:0,txt:'+'+sh+' 🐚',col:'#ffd6e0'});gain(10);save();hud();toast(`¡Propina VIP! ${c} monedas y ${sh} ${sh>1?'conchas':'concha'}`)}
+
+// ---- ruleta de la suerte ----
+const WHL=[{k:'c',v:100,w:22,col:'#ffd23f'},{k:'sh',v:2,w:16,col:'#ff9ebb'},{k:'f',v:10,w:16,col:'#ff8a3d'},{k:'c',v:300,w:14,col:'#5fc8ff'},{k:'bk',v:1,w:12,col:'#8fd65e'},{k:'sh',v:5,w:8,col:'#c77dff'},{k:'dia',v:1,w:4,col:'#3fb8e6'},{k:'big',v:1,w:8,col:'#ff5a5f'}];
+const WIC={c:'sprites/coin.webp',sh:'sprites/shell_0.webp',f:'sprites/fr_orange.webp',bk:'ui/jz_basket.webp',dia:'ui/dia.webp',big:'ui/en_chest_o.webp'};
+const whlImgs={};for(const k in WIC){const i=new Image();i.src=WIC[k];whlImgs[k]=i}
+const whlK=()=>1+Math.floor((S.lvl||1)/5)*.5;
+function whlVal(sg){const k=whlK();return sg.k==='c'?Math.round(sg.v*k):sg.k==='big'?Math.round(1000*k):sg.v}
+function whlTxt(sg){const v=whlVal(sg);return sg.k==='c'?`${v.toLocaleString('es-ES')} monedas`:sg.k==='sh'?`${v} conchas`:sg.k==='f'?`${v} de fruta`:sg.k==='bk'?'1 cesta de fruta':sg.k==='dia'?'1 diamante':`¡Premio gordo! ${v.toLocaleString('es-ES')} monedas + 3 conchas`}
+const whlCan=()=>(S.whl||-1)!==dayN();
+function whlUI(){const c=whlCan();$('whlL').textContent=c?'¡Gira!':'Ruleta';$('whlBtn').classList.toggle('ready',c);$('whlDot').hidden=!c}
+function drawWheel(cv){const c=cv.getContext('2d'),R=cv.width/2,n=WHL.length,a=Math.PI*2/n;c.clearRect(0,0,cv.width,cv.height);c.save();c.translate(R,R);
+  c.beginPath();c.arc(0,0,R-2,0,7);c.fillStyle='#7a3b1c';c.fill();c.beginPath();c.arc(0,0,R-12,0,7);c.fillStyle='#e8a846';c.fill();
+  for(let i=0;i<n;i++){const s0=-Math.PI/2-a/2+i*a;c.beginPath();c.moveTo(0,0);c.arc(0,0,R-18,s0,s0+a);c.closePath();c.fillStyle=WHL[i].col;c.fill();c.strokeStyle='#fff6dc';c.lineWidth=4;c.stroke();
+    c.save();c.rotate(s0+a/2+Math.PI/2);const im=whlImgs[WHL[i].k],sz=R*.3;if(im.complete&&im.naturalWidth){const f=sz/Math.max(im.width,im.height);c.drawImage(im,-im.width*f/2,-R*.78,im.width*f,im.height*f)}
+    const t=WHL[i].k==='c'?String(whlVal(WHL[i])):WHL[i].k==='big'?'¡x10!':WHL[i].k==='bk'||WHL[i].k==='dia'?'':'×'+WHL[i].v;
+    if(t){c.font=`${Math.round(R*.12)}px "Lilita One",sans-serif`;c.textAlign='center';c.lineWidth=5;c.strokeStyle='#5a2e10';c.strokeText(t,0,-R*.36);c.fillStyle='#fff';c.fillText(t,0,-R*.36)}c.restore()}
+  for(let i=0;i<n*2;i++){const an=i*a/2;c.beginPath();c.arc(Math.cos(an)*(R-7),Math.sin(an)*(R-7),3.2,0,7);c.fillStyle=i%2?'#fff3b0':'#ffd23f';c.fill()}c.restore()}
+let whlRot=0,whlBusy=false;
+function showWheel(){const can=whlCan(),dc=(S.dia||0)>=1;
+  modal(`<h2>Ruleta de la suerte</h2><div class="whl"><div class="ptr"></div><canvas id="whlC" width="560" height="560" style="--r:${whlRot}deg"></canvas><div class="hub"></div></div><p class="wres" id="whlR">${can?'¡Tienes una tirada gratis hoy!':'Ya has usado tu tirada gratis de hoy.'}</p>
+   <div class="btns">${can?'<button class="b3 g" id="whlGo">¡Girar gratis!</button>':`<button class="b3 r" id="whlGo" ${dc?'':'disabled'}>Girar otra vez · 1 <span class="dia"></span></button>`}</div>${can?'':'<p style="font-weight:700;color:#8a5a2b;font-size:13px;text-align:center;margin:6px 0 0">Mañana tendrás otra tirada gratis.</p>'}`);
+  $('parch').style.width='min(440px,100%)';const cv=$('whlC');drawWheel(cv);Object.values(whlImgs).forEach(i=>{if(!i.complete)i.onload=()=>drawWheel(cv)});
+  $('whlGo').onclick=()=>{if(whlBusy)return;const free=whlCan();if(!free){if((S.dia||0)<1)return;S.dia--}else S.whl=dayN();
+    const tot=WHL.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot,i=0;for(;i<WHL.length;i++){r-=WHL[i].w;if(r<0)break}i=Math.min(i,WHL.length-1);
+    const seg=360/WHL.length,jit=(Math.random()-.5)*seg*.6,cur=((whlRot%360)+360)%360,target=360-i*seg+jit;whlRot+= (360*5)+((target-cur+360)%360);
+    whlBusy=true;$('whlGo').disabled=true;cv.style.setProperty('--r',whlRot+'deg');save();hud();whlUI();
+    setTimeout(()=>{whlBusy=false;const sg=WHL[i],v=whlVal(sg);if(sg.k==='c')S.coins+=v;else if(sg.k==='sh')S.shells+=v;else if(sg.k==='f')S.fruit=(S.fruit||0)+v;else if(sg.k==='bk')S.bk=(S.bk||0)+1;else if(sg.k==='dia')S.dia=(S.dia||0)+1;else{S.coins+=v;S.shells+=3}
+      S.whlN=(S.whlN||0)+1;gain(5);save();hud();const e=$('whlR');if(e)e.innerHTML=`¡Has ganado ${whlTxt(sg)}!`;const g=$('whlGo');if(g){g.className='b3 r';g.innerHTML='Girar otra vez · 1 <span class="dia"></span>';g.disabled=(S.dia||0)<1}toast(`Ruleta: ${whlTxt(sg)}`)},4300)}}
+$('whlBtn').onclick=showWheel;setTimeout(whlUI,0);setInterval(whlUI,60000);
 
 // ---- premio diario con racha ----
 const DREW=[{c:100},{c:200},{sh:2},{c:400},{f:10},{c:700},{c:1200,sh:8,dia:1,chest:1}];
