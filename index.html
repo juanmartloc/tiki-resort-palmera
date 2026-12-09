@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="stat ps" title="Nivel"><span class="lv" id="lvl">1</span><span class="xp"><i id="xpbar"></i></span><span id="xpt"></span></div>
   <div class="stat pc" title="Monedas"><span class="coin"></span><span id="coins">0</span></div>
   <div class="stat pg" title="Conchas"><span class="shell"></span><span id="shells">0</span></div>
-  <div class="stat pf" id="fruitStat" title="Fruta para los puestos de comida"><span id="fruitN">0</span></div>
+  <div class="stat pf" id="fruitStat" title="Fruta y cestas de fruta"><span id="fruitN">0</span><span class="bkc" title="Cestas de fruta"><i></i><b id="bkN">0</b></span></div>
   <div class="stat pd" id="diaStat" title="Diamantes: la moneda más rara"><span id="diaN">0</span></div>
   <div hidden><span id="face"></span><span id="happy"></span><span id="trashStat"></span><span id="trashN"></span><span id="appeal"></span><span id="clock"></span></div>
   <button class="sq" id="misBtn" title="Misiones" aria-label="Misiones"><span class="nb" id="misDot" hidden>!</span></button>
@@ -516,6 +516,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .aq.aq5{border:3px solid transparent;background:linear-gradient(#fff6ff,#fff6ff) padding-box,linear-gradient(90deg,#ff5a5f,#ffb13b,#ffe34a,#5fd36e,#3fb8e6,#8b6bff,#ff5a5f) border-box;background-size:100% 100%,300% 100%;animation:aqrb 3s linear infinite;box-shadow:0 0 12px rgba(195,75,214,.45)}
 .aq.aq5::after{content:"✦";position:absolute;left:8px;top:4px;color:#ffb13b;animation:bob 1.2s infinite}
 @keyframes aqrb{0%{background-position:0 0,0 0}100%{background-position:0 0,300% 0}}
+#fruitStat{position:relative}.bkc{position:absolute;left:50%;bottom:-26px;transform:translateX(-30%);display:flex;align-items:center;gap:3px;background:linear-gradient(#a5672f,#7a4a20);border:2px solid #4a2810;border-radius:12px;padding:0 9px 0 3px;height:27px;font:400 18px "Lilita One";color:#fff;text-shadow:0 1px 0 #3a1c08;box-shadow:0 2px 2px rgba(0,0,0,.3);white-space:nowrap}.bkc i{width:28px;height:28px;background:url(ui/jz_basket.webp) center/contain no-repeat;margin-top:-4px}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1242,7 +1243,7 @@ $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeCtx();shopOpen(false);tool=null;moving=null;buildShop()}});
 
 function hud(){if($('islCnt'))$('islCnt').textContent=`${S.owned.length}/${islTotal()}`;$('islNameT').textContent=islNm();{const av=AVS.includes(S.av)?S.av:'tiki';if($('ava').dataset.av!==av){$('ava').dataset.av=av;$('ava').style.backgroundImage=`url(ui/n_avatar_f.webp),url(ui/av_${av}.webp),linear-gradient(#fbeccb,#f1d9a6)`}}$('coins').textContent=S.coins.toLocaleString('es-ES');$('shells').textContent=S.shells;$('lvl').textContent=S.lvl;$('xpbar').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%';$('xpt').textContent=S.xp+'/'+need(S.lvl);
-  const h=happyAvg();$('guests').textContent=G.length+'/'+capacity();$('happy').textContent=Math.round(h)+'%';$('face').style.background=h>=70?'#4cd964':h>=40?'#ffcc00':'#ff3b30';$('appeal').textContent=appeal();$('trashN').textContent=S.trash.length;$('fruitN').textContent=S.fruit;$('diaN').textContent=S.dia||0;$('fruitStat').classList.toggle('warn',S.fruit<=0&&count('juice')>0);$('trashStat').style.background=S.trash.length>=5?'rgba(255,59,48,.55)':'';
+  const h=happyAvg();$('guests').textContent=G.length+'/'+capacity();$('happy').textContent=Math.round(h)+'%';$('face').style.background=h>=70?'#4cd964':h>=40?'#ffcc00':'#ff3b30';$('appeal').textContent=appeal();$('trashN').textContent=S.trash.length;$('fruitN').textContent=S.fruit;$('bkN').textContent=S.bk||0;$('diaN').textContent=S.dia||0;$('fruitStat').classList.toggle('warn',S.fruit<=0&&count('juice')>0);$('trashStat').style.background=S.trash.length>=5?'rgba(255,59,48,.55)':'';
   $('clock').textContent=(night()>.3?'Noche':'Día')+(pineT>0?` · Piña x2 ${Math.ceil(pineT)} s`:'');
   const wc={};G.forEach(g=>wc[g.want]=(wc[g.want]||0)+1);$('wants').innerHTML='Lo que buscan tus turistas'+WANTS.map(k=>`<div><i style="background:${CAT[k][1]}"></i>${CAT[k][0]}<em>${wc[k]||0}${has(k)?'':' · falta'}</em></div>`).join('');
   document.querySelectorAll('.card[data-id]').forEach(el=>el.classList.toggle('off',S.coins<IT[el.dataset.id].cost))}
@@ -1371,13 +1372,18 @@ function updOne(k,dt){const w=WK[k];
   if(g.st==='rest'){g.t-=dt;if(g.t>0)return;g.st='idle'}
   if(g.st==='idle'){let best=null;
     for(const o of w.find()){for(const sl of o.slots.sort((a,b)=>Math.hypot(a.x+.5-g.x,a.y+.5-g.y)-Math.hypot(b.x+.5-g.x,b.y+.5-g.y)).slice(0,2)){const p=route({x:g.x,y:g.y,tx:sl.x+.5,ty:sl.y+.5});if(!p)continue;if(!best||p.length<best.p.length)best={o,sl,p};break}}
-    if(best){g.tb=best.o.ref;g.pos=best.o.pos;g.path=best.p;g.tx=best.sl.x+.5;g.ty=best.sl.y+.5;g.st='walk'}else{g.st='rest';g.t=5}return}
+    if(best){g.tb=best.o.ref;g.pos=best.o.pos;g.path=best.p;g.tx=best.sl.x+.5;g.ty=best.sl.y+.5;g.st='walk'}
+    else if(Math.random()<.75){const R=reach().filter(c=>Math.hypot(c[0]-g.x,c[1]-g.y)<8&&Math.hypot(c[0]-g.x,c[1]-g.y)>2);const c=R.length&&R[(Math.random()*R.length)|0];const p=c&&route({x:g.x,y:g.y,tx:c[0]+.5,ty:c[1]+.5});if(p){g.path=p;g.tx=c[0]+.5;g.ty=c[1]+.5;g.st='stroll';g.tb=null}else{g.st='rest';g.t=2}}
+    else{g.st='rest';g.t=2+Math.random()*2}return}
+  if(g.st==='stroll'){const wp=g.path.length?g.path[0]:{x:g.tx,y:g.ty},dx=wp.x-g.x,dy=wp.y-g.y,d=Math.hypot(dx,dy);
+    if(d<.08){if(g.path.length){g.path.shift();if(w.find().length)g.st='idle';return}g.st='rest';g.t=1.5+Math.random()*2.5;return}
+    const st=Math.min(d,1.1*dt);g.vx=dx/d;g.vy=dy/d;g.x+=g.vx*st;g.y+=g.vy*st;g.ph+=dt*7;return}
   if(g.st==='walk'){if(!g.tb||!w.alive(g.tb)){g.st='idle';return}
     const wp=g.path.length?g.path[0]:{x:g.tx,y:g.ty},dx=wp.x-g.x,dy=wp.y-g.y,d=Math.hypot(dx,dy);
     if(d<.08){if(g.path.length){g.path.shift();return}const q=iso(g.x,g.y);g.face=g.pos.x>=q.x?1:-1;g.st='pick';g.t=1.4;return}
     const st=Math.min(d,1.5*dt);g.vx=dx/d;g.vy=dy/d;g.x+=g.vx*st;g.y+=g.vy*st;g.ph+=dt*9}}
 function drawW(c,k){const w=WK[k],g=w.g,p=iso(g.x,g.y);let n,bob=0,flip=false;
-  if(g.st==='walk'){const sx=g.vx-g.vy,sy=(g.vx+g.vy)/2,side=Math.abs(sx)>Math.abs(sy)*1.1;
+  if(g.st==='walk'||g.st==='stroll'){const sx=g.vx-g.vy,sy=(g.vx+g.vy)/2,side=Math.abs(sx)>Math.abs(sy)*1.1;
     if(k==='gard')n=side?(sx>0?'right':'left'):(sy>0?'front':'back');else n=side?(sx>0?'right':'left'):(sy>0?'front':(sx<0?'backl':'backr'));bob=-Math.abs(Math.sin(g.ph))*2.5}
   else{n=g.st==='pick'?'pick':g.st==='carry'?'carry':g.st==='rest'?w.rest:'front';flip=(g.st==='pick'||g.st==='carry')&&g.face<0}
   const im=w.im[n];if(!im||!im.complete||!im.naturalWidth)return;const H=w.H[g.st==='walk'||g.st==='idle'?'walk':g.st]||50,wd=H*im.width/im.height;
