@@ -81,7 +81,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <main class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div class="mis" id="mis"></div>
-  <button class="trk" id="trk" hidden title="Ver misiones"><b id="trkT"></b><span id="trkM"></span><span class="tbar"><i id="trkB"></i></span><small id="trkP"></small></button>
+  <button class="trk" id="trk" hidden title="Ver misiones"><img class="trkk" src="ui/ch_koa_a.webp" alt="" onerror="this.remove()"><b id="trkT"></b><span id="trkM"></span><span class="tbar"><i id="trkB"></i></span><small id="trkP"></small></button>
   <div class="wants" id="wants"></div>
   <div class="mapbtns"><button class="hb" id="zin" aria-label="Acercar" title="Acercar">+</button><button class="hb" id="zout" aria-label="Alejar" title="Alejar">−</button><button class="hb wkb" id="gardBtn" title="Jardinero: recoge la fruta por ti" aria-label="Jardinero"><i></i><span>Jardinero</span></button><button class="hb wkb" id="trashBtn" title="Barrendero: recoge la basura por ti" aria-label="Barrendero"><i></i><span>Barrendero</span></button><button class="hb" id="musBtn" aria-label="Música" title="Música" aria-expanded="false"></button><div class="volpop" id="volPop"><b>Música</b><input type="range" id="volR" min="0" max="100" step="1" aria-label="Volumen de la música"><span id="volT">35%</span></div></div>
   <div class="corner bc"><button class="islbtn" id="islBtn" aria-label="Mis islas"><img src="ui/n_islands.webp" alt=""><span>Mis islas <b id="islCnt"></b></span></button></div>
@@ -524,6 +524,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .trk .tbar{display:block;height:10px;border-radius:6px;background:#5a3418;border:2px solid #f3d9a6;overflow:hidden;margin-top:2px}.trk .tbar i{display:block;height:100%;background:linear-gradient(#b8f27a,#4caf2a);transition:width .4s}
 .trk small{font:400 14px "Lilita One";color:#3f9a1c;text-align:right}
 @media(max-width:700px){.trk{right:auto;left:8px;top:auto;bottom:96px;width:200px;padding:6px 10px}}
+.trkk{position:absolute;left:-34px;top:-18px;width:56px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.story{position:relative;height:min(62vh,440px);border-radius:16px;overflow:hidden;border:3px solid #7a3b1c;background:var(--bg,linear-gradient(#7fd3f5,#2fb3d6 55%,#f2d49b 56%))  center/cover;cursor:pointer;user-select:none}
+.story .por{position:absolute;bottom:64px;left:4%;height:66%;max-width:46%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:porin .45s cubic-bezier(.3,1.4,.5,1)}
+.story .por.r{left:auto;right:4%;scale:-1 1}
+.story .pem{position:absolute;bottom:100px;left:6%;font-size:120px;line-height:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:porin .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes porin{0%{transform:translateY(30px) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+.sbox{position:absolute;left:3%;right:3%;bottom:12px;min-height:88px;padding:12px 16px 12px;border-radius:14px;background:linear-gradient(#fffaf0,#f6e3b8);border:3px solid #b5762f;box-shadow:0 4px 0 #7a4a20;text-align:left}
+.sbox b{position:absolute;top:-16px;left:14px;font:400 17px "Lilita One";color:#fff;background:var(--nc,#b5762f);padding:2px 14px;border-radius:999px;border:2px solid #fff3d6;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.sbox p{margin:6px 0 0;font-weight:800;font-size:16px;line-height:1.4;color:#4a2a12}
+.sbox .nx{position:absolute;right:12px;bottom:6px;font:400 14px "Lilita One";color:#b5762f;animation:bob 1s infinite}
+.schap{position:absolute;left:0;right:0;top:14px;text-align:center;font:400 22px "Lilita One";color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+.stbtns{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.stlist{display:grid;gap:8px;text-align:left}.stlist button{display:flex;justify-content:space-between;align-items:center}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -641,7 +654,7 @@ const ipx=(x,y)=>({x:ICTR.x+(x-ISLAND.cx)*ISLAND.k,y:ICTR.y+(y-ISLAND.cy)*ISLAND
 const craterW=()=>ipx(ISLAND.crater[0],ISLAND.crater[1]);
 const NEW=()=>({fruit:10,trash:[],coins:400,shells:3,dia:2,xp:0,lvl:1,mi:0,col:0,ring:0,ts:Date.now(),b:[{id:'hut',x:9,y:9,s:0},{id:'bar',x:12,y:12,s:0},{id:'fruit',x:9,y:12,s:0},{id:'palm',x:8,y:11,s:0},{id:'palm',x:13,y:9,s:0},{id:'torch',x:11,y:11,s:0},{id:'ftree',x:12,y:9,s:0}]});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!Array.isArray(S.b))S=NEW();
+if(!S||!Array.isArray(S.b)){S=NEW();S.intro=0}
 S.b=S.b.filter(b=>IT[b.id]);S.trash=Array.isArray(S.trash)?S.trash:[];if(!(S.fruit>=0))S.fruit=10;if(!(S.isl>=0&&S.isl<ISLANDS.length)){S.isl=(Math.random()*4)|0;S.welcome=1}if(!Array.isArray(S.owned))S.owned=[S.isl];if(!S.other||typeof S.other!=='object')S.other={};applyIsland(S.isl);S.shells=S.shells||0;S.ring=S.ring||0;
 const save=()=>{S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const R=()=>4.8+S.ring*1.6;
@@ -834,7 +847,7 @@ function goIsland0(i,fresh){if(i===S.isl)return;S.other[S.isl]={b:S.b,trash:S.tr
   save();showMis();buildShop();hud();closeM();if(fresh)setTimeout(showWelcome,300);else toast(`Has viajado a ${islNm()}`)}
 function unlockIsland(pay){const n=tierOwned(),u=UNL[n];if(!u)return;if(pay==='d'){if((S.dia||0)<u.dia){toast('No tienes diamantes suficientes');return}S.dia-=u.dia}else if(S.lvl<u.lvl){toast(`Necesitas nivel ${u.lvl}`);return}
   if(pay==='d'){}else if(pay==='c'){if(S.coins<u.c){toast('No tienes monedas suficientes');return}S.coins-=u.c}else{if(S.shells<u.sh){toast('No tienes conchas suficientes');return}S.shells-=u.sh}
-  const tierNext=ISLANDS.map((d,i)=>i).filter(i=>ISLANDS[i].tier&&!S.owned.includes(i)).sort((a,b)=>ISLANDS[a].tier-ISLANDS[b].tier)[0],free=ISLANDS.map((d,i)=>i).filter(i=>!S.owned.includes(i)),ni=tierNext!==undefined?tierNext:pick(free);S.owned.push(ni);gain(100);goIsland(ni,true)}
+  const tierNext=ISLANDS.map((d,i)=>i).filter(i=>ISLANDS[i].tier&&!S.owned.includes(i)).sort((a,b)=>ISLANDS[a].tier-ISLANDS[b].tier)[0],free=ISLANDS.map((d,i)=>i).filter(i=>!S.owned.includes(i)),ni=tierNext!==undefined?tierNext:pick(free);S.owned.push(ni);gain(100);goIsland(ni,true);storyCheck()}
 function showExpand(){const n=tierOwned(),u=UNL[n];
   const cards=ISLANDS.map((d,i)=>{const own=S.owned.includes(i);if(!own)return'';return `<div class="isc${i===S.isl?' cur':''}"><canvas data-th="${i}" width="240" height="150"></canvas><b>${esc(islNm(i))}</b><small>${d.vol}</small>${i===S.isl?'<span class="here">Estás aquí</span>':`<button class="b3 g" data-go="${i}" style="font-size:14px;padding:4px 14px;min-height:34px">Viajar</button>`}</div>`}).join('');
   const lock=u?`<div class="isc lockc"><div class="q">?</div><b>¡Desbloquea una nueva isla!</b><div class="req" style="margin:6px 0;font-size:13px">Requisitos:<br><span style="color:${S.lvl>=u.lvl?'#3f9a1c':'#b8352b'}">Nivel ${u.lvl}</span> · y pagar ${u.c.toLocaleString('es-ES')} monedas o ${u.sh} conchas</div><div class="btns" style="gap:8px"><button class="b3 g" id="uC" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.lvl>=u.lvl&&S.coins>=u.c?'':'disabled'}>${u.c.toLocaleString('es-ES')} monedas</button><button class="b3 r" id="uS" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.lvl>=u.lvl&&S.shells>=u.sh?'':'disabled'}>${u.sh} conchas</button></div><button class="b3 g" id="uD" style="font-size:13px;padding:4px 10px;min-height:34px;margin-top:6px" ${(S.dia||0)>=u.dia?'':'disabled'}>Sin esperar · ${u.dia} <span class="dia"></span></button></div>`:'<div class="isc lockc"><b>¡Tienes todas las islas!</b></div>';
@@ -1447,6 +1460,61 @@ function updTrk(){const e=$('trk');if(!e)return;const L=curMIS(),i=miGet(),m=L[i
   $('trkT').textContent=`Misión ${i+1} de ${L.length}`;$('trkM').textContent=m.t;$('trkB').style.width=Math.round(progPct(P)*100)+'%';$('trkP').textContent=progTxt(P)}
 $('trk').onclick=()=>{misSeen=S.isl+':'+miGet();showMisMenu(S.isl)};setInterval(updTrk,700);setTimeout(updTrk,0);
 
+// ---- historia: «El legado de la Tía Lani» ----
+const CHR={koa:{n:'Koa',c:'#e0412f',em:'🦜'},lani:{n:'Tía Lani',c:'#d95c94',em:'👵'},nalu:{n:'Capitán Nalu',c:'#2b6fae',em:'🧔'},mau:{n:'Tiki Mau',c:'#d2561a',em:'🗿'},horm:{n:'Don Hormigón',c:'#6d6d6d',em:'👷'},yo:{n:'Tú',c:'#3f9a1c',em:'🙂'},narr:{n:'',c:'#b5762f',em:''}};
+const STORY={
+ intro:{t:'Prólogo: El legado de la Tía Lani',sc:[
+  {w:'narr',bg:'st_letter',x:'Un día llega a tu casa una carta con un sello de cera en forma de flor…'},
+  {w:'lani',e:'a',bg:'st_letter',x:'«Querido sobrino: durante 40 años llevé el resort más alegre de las islas tropicales. Pero una tormenta terrible lo ha destrozado todo…»'},
+  {w:'lani',e:'b',bg:'st_letter',x:'«Yo ya soy mayor para empezar de nuevo. Te dejo mi isla. Sé que tú le devolverás la alegría. Con cariño, tu Tía Lani.»'},
+  {w:'nalu',e:'a',bg:'st_arrive',x:'¡Ahoy! Soy el Capitán Nalu. Tu tía me pidió que te trajera. Agárrate, que ya se ve la isla… o lo que queda de ella.'},
+  {w:'koa',e:'b',bg:'st_arrive',x:'¡Hola, hola! ¡Por fin llegas! Soy Koa, el loro de la Tía Lani. ¡Llevo días esperándote, cruac!'},
+  {w:'horm',e:'a',bg:'st_cement',x:'Ejem. ¿Así que tú eres el nuevo dueño? Soy Don Hormigón. Esta isla está en ruinas… te la compro ahora mismo.'},
+  {w:'horm',e:'b',bg:'st_cement',x:'Aquí quedará precioso un rascacielos de cemento. ¡Y un aparcamiento! ¡Ja, ja, ja! Piénsalo… no tardaré en volver.'},
+  {w:'koa',e:'b',bg:'st_volcano',x:'¡Cruac! ¿Has oído ese ruido? ¡Es el volcán! ¡Se está despertando!'},
+  {w:'mau',e:'a',bg:'st_volcano',x:'SOY TIKI MAU, ESPÍRITU DEL VOLCÁN. DURANTE AÑOS LA RISA DE LOS VISITANTES ME DIO FUERZA… PERO SE HA APAGADO.'},
+  {w:'mau',e:'b',bg:'st_volcano',x:'DEVUELVE LA ALEGRÍA A ESTAS ISLAS Y YO LAS PROTEGERÉ DEL CEMENTO. TRÁEME OFRENDAS Y TE AYUDARÉ.'},
+  {w:'koa',e:'a',bg:'',x:'¡Bien! Pues manos a la obra. Lo primero: los turistas necesitan dónde dormir. ¡Abre la Tienda y construye tu primera cabaña tiki!'}]},
+ c2:{t:'Capítulo 1: Más allá del arrecife',sc:[
+  {w:'nalu',e:'b',bg:'st_arrive',x:'¡Buenas noticias, jefe! Los turistas no paran de hablar de tu resort. ¡Ya se ve otra isla en el horizonte!'},
+  {w:'horm',e:'a',bg:'st_cement',x:'¡¿Otra isla?! ¡Esa la tenía apuntada para mi fábrica de ladrillos! Esto no quedará así…'},
+  {w:'koa',e:'b',bg:'',x:'¡Cruac, qué rabia le ha dado! Llénala de vida antes de que vuelva. Viaja con el barco cuando quieras.'}]},
+ c3:{t:'Capítulo 2: Tierras en las alturas',sc:[
+  {w:'koa',e:'a',bg:'',x:'¡Mira qué mesetas! Desde arriba se ve todo el archipiélago. ¡Los turistas van a flipar!'},
+  {w:'horm',e:'b',bg:'st_cement',x:'Bah, unas cuantas rocas. Con mis excavadoras las dejo planas en una tarde. ¡Ja, ja!'},
+  {w:'mau',e:'a',bg:'st_volcano',x:'NO TEMAS. CADA RISA QUE DEVUELVES A ESTAS ISLAS ME HACE MÁS FUERTE.'}]},
+ c4:{t:'Capítulo 3: Las terrazas',sc:[
+  {w:'lani',e:'a',bg:'st_letter',x:'«He oído que ya tienes varias islas. ¡Estoy muy orgullosa! Las terrazas eran mis favoritas: allí se ve el mejor atardecer.»'},
+  {w:'koa',e:'b',bg:'',x:'¡La Tía Lani te ha escrito! ¡Cruac, hasta se me ha erizado una pluma de la emoción!'}]},
+ c5:{t:'Capítulo 4: El plan de Don Hormigón',sc:[
+  {w:'horm',e:'a',bg:'st_cement',x:'Muy bien, muy bien… Si no me vendes las islas, ¡iré a por la más grande de todas: el Gran Atolón!'},
+  {w:'nalu',e:'a',bg:'st_arrive',x:'Jefe, he visto sus excavadoras rumbo al atolón. Si quieres salvarlo, tendrás que darte prisa.'}]},
+ c6:{t:'Capítulo 5: Rumbo al atolón',sc:[
+  {w:'koa',e:'a',bg:'',x:'¡Ya casi lo tenemos! Cada isla feliz hace que Don Hormigón se ponga más gris que su cemento.'},
+  {w:'mau',e:'b',bg:'st_volcano',x:'TU RESORT YA SE OYE REÍR DESDE EL FONDO DEL MAR. SIGUE ASÍ.'}]},
+ c7:{t:'Capítulo final: El Gran Atolón',sc:[
+  {w:'horm',e:'a',bg:'st_cement',x:'¡NOOO! ¡Mis excavadoras se han hundido en la arena! ¡¿Quién iba a querer cemento teniendo esta playa?!'},
+  {w:'mau',e:'b',bg:'st_volcano',x:'LAS ISLAS ESTÁN A SALVO. LA ALEGRÍA HA VUELTO. ERES DIGNO HEREDERO DE LANI.'},
+  {w:'lani',e:'b',bg:'st_letter',x:'«Sabía que lo conseguirías. Ahora el resort es tuyo de verdad. Guárdame una hamaca, ¡que voy de visita!»'},
+  {w:'horm',e:'b',bg:'st_cement',x:'Bueno… ¿y si en vez de rascacielos monto… un chiringuito? ¿Me dejaríais? Ejem.'},
+  {w:'koa',e:'b',bg:'',x:'¡Cruac! ¡Hasta Don Hormigón se ha vuelto turista! ¡Fiesta en todas las islas!'}]}};
+function playStory(key,done){const ch=STORY[key];if(!ch)return done&&done();let i=0,typing=null;
+  const show=()=>{const sc=ch.sc[i],c=CHR[sc.w],right=sc.w==='horm'||sc.w==='nalu';
+    modal(`<h2>${ch.t}</h2><div class="story" id="stS" style="${sc.bg?`--bg:url(ui/${sc.bg}.webp),linear-gradient(#7fd3f5,#2fb3d6 55%,#f2d49b 56%)`:''}">
+      ${sc.w==='narr'?'':`<img class="por${right?' r':''}" src="ui/ch_${sc.w}_${sc.e||'a'}.webp" alt="" onerror="this.outerHTML='<span class=&quot;pem${right?' r':''}&quot; style=&quot;${right?'left:auto;right:6%':''}&quot;>${c.em}</span>'">`}
+      <div class="sbox" style="--nc:${c.c}">${c.n?`<b>${c.n}</b>`:''}<p id="stT"></p><span class="nx" id="stN" hidden>Toca para seguir ▶</span></div></div>
+      <div class="stbtns"><button class="b3 r" id="stSkip" style="font-size:14px;min-height:34px">Saltar historia</button><small style="align-self:center;font-weight:800;color:#8a5a2b">${i+1} / ${ch.sc.length}</small><button class="b3 g" id="stNext" style="font-size:15px;min-height:34px">${i===ch.sc.length-1?'¡Vamos!':'Siguiente'}</button></div>`);
+    $('parch').style.width='min(680px,100%)';const x=$('parch').querySelector('.x');if(x)x.onclick=finish;
+    const t=$('stT');let k=0;clearInterval(typing);typing=setInterval(()=>{k+=2;t.textContent=sc.x.slice(0,k);if(k>=sc.x.length){clearInterval(typing);typing=null;$('stN').hidden=false}},22);
+    const next=()=>{if(typing){clearInterval(typing);typing=null;t.textContent=sc.x;$('stN').hidden=false;return}i++;if(i>=ch.sc.length)finish();else show()};
+    $('stS').onclick=next;$('stNext').onclick=()=>{if(typing){clearInterval(typing);typing=null}i++;if(i>=ch.sc.length)finish();else show()};$('stSkip').onclick=finish};
+  const finish=()=>{clearInterval(typing);S.story=S.story||{};S.story[key]=1;save();closeM();done&&done()};show()}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='hStory')showStoryMenu()});
+function showStoryMenu(){const seen=S.story||{},keys=Object.keys(STORY).filter(k=>k==='intro'||seen[k]||+k.slice(1)<=S.owned.length);
+  modal(`<h2>La historia</h2><div class="stlist">${keys.map(k=>`<button class="b3 g" data-st="${k}" style="font-size:15px">${STORY[k].t}<span>▶</span></button>`).join('')}</div><p style="font-weight:700;color:#8a5a2b;font-size:13px;margin:10px 0 0">Desbloquea islas para descubrir nuevos capítulos.</p>`);
+  $('parch').style.width='min(440px,100%)';$('parch').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>playStory(b.dataset.st,showStoryMenu))}
+function storyCheck(){const n=S.owned.length,k='c'+n;if(STORY[k]&&!(S.story||{})[k])setTimeout(()=>playStory(k),2600)}
+
 // ---- cofres sorpresa ----
 let CHS=[];const BKI=new Image();BKI.src='ui/jz_basket.webp';const CHI=new Image();CHI.src='ui/en_chest.webp';
 function chestRoll(x,y,pr){if(location.hash==='#chest')pr=1;if(CHS.filter(c=>c.isl===S.isl).length>=3||Math.random()>=pr)return;let best=null;for(let r=0;r<=2&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r;dx++){const a=x+dx,b=y+dy;if(walkable(a,b)&&!hasTrash(a,b)&&!CHS.some(c=>c.x===a&&c.y===b)){best={x:a,y:b};break}}
@@ -1601,13 +1669,14 @@ function showMisMenu(isl){const L=MISL[isl]||MIS,pr=Math.min(L.length,(S.mis||{}
   $('parch').style.width='min(640px,100%)';
   $('parch').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>showMisMenu(+b.dataset.mi));
   const g=$('parch').querySelector('[data-go]');if(g)g.onclick=()=>{closeM();const id=misIds()[0];if(id){const it=IT[id];tab=it.zone?'playa':it.c==='aloj'?'aloj':it.c==='deco'?'deco':'edif'}buildShop();shopOpen(true)}}
-$('helpBtn').onclick=()=>modal(`<h2>Cómo se juega</h2><div style="text-align:left;font-weight:700;line-height:1.5"><p>🛖 Abre la <b>Tienda</b> (abajo a la izquierda), elige un edificio y tócalo en la isla para colocarlo.</p><p>🪙 Toca las monedas que salen de tus atracciones para recogerlas.</p><p>🙂 Toca a un turista triste para darle un raspado (10 monedas).</p><p>🗑️ Recoge la basura tocándola: si hay mucha, los turistas se enfadan.</p><p>🏗️ Toca cualquier edificio para mejorarlo, moverlo, rotarlo o venderlo.</p><p>⛵ Pulsa el barco <b>VIAJAR</b> para ir a tus otras islas.</p><p>🏆 En <b>Amigos</b> puedes visitar las islas de tus amigos, recoger su basura y enviarles regalos.</p><p>🔍 Arrastra para moverte por la isla y usa la rueda o los botones + y − para el zoom.</p></div><div class="btns"><button class="b3 g" onclick="document.getElementById('modal').classList.remove('on')">¡Entendido!</button></div>`);
+$('helpBtn').onclick=()=>modal(`<h2>Cómo se juega</h2><div style="text-align:left;font-weight:700;line-height:1.5"><p>🛖 Abre la <b>Tienda</b> (abajo a la izquierda), elige un edificio y tócalo en la isla para colocarlo.</p><p>🪙 Toca las monedas que salen de tus atracciones para recogerlas.</p><p>🙂 Toca a un turista triste para darle un raspado (10 monedas).</p><p>🗑️ Recoge la basura tocándola: si hay mucha, los turistas se enfadan.</p><p>🏗️ Toca cualquier edificio para mejorarlo, moverlo, rotarlo o venderlo.</p><p>⛵ Pulsa el barco <b>VIAJAR</b> para ir a tus otras islas.</p><p>🏆 En <b>Amigos</b> puedes visitar las islas de tus amigos, recoger su basura y enviarles regalos.</p><p>🔍 Arrastra para moverte por la isla y usa la rueda o los botones + y − para el zoom.</p></div><div class="btns"><button class="b3 r" id="hStory">📖 Ver la historia</button><button class="b3 g" onclick="document.getElementById('modal').classList.remove('on')">¡Entendido!</button></div>`);{const hs=$('hStory');if(hs)hs.onclick=()=>showStoryMenu()}
 
 for(const b of S.b)if((b.u||0)>=maxU(b)){b.u=maxU(b)-1;delete b.ut;delete b.nu}
 migrMis();buildShop();showMis();hud();carveUI();workUI();
 if(S.welcome){delete S.welcome;save();setTimeout(showWelcome,500)}
 setInterval(save,5000);addEventListener('pagehide',save);
 toast('¡Bienvenido a tu isla! Construye y recoge monedas');
+if(S.intro===0)setTimeout(()=>playStory('intro',()=>{S.intro=1;save()}),600);
 
 // ===== Online con Supabase: cuentas, nube, amigos y regalos =====
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
