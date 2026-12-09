@@ -512,6 +512,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .aq{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:3px solid var(--fc);background:#fffaf0;font-weight:800;font-size:12px;color:#5a3a1a;position:relative}
 .aq .fimg{width:70px;height:50px;display:grid;place-items:center;font-size:38px}.aq .fimg img{max-width:70px;max-height:50px}
 .aq.unk .fimg{filter:brightness(0) opacity(.35)}.aq.unk b{color:#a08a6a}.aq em{position:absolute;right:6px;top:4px;font-style:normal;font:400 13px "Lilita One";color:#fff;background:#3f9a1c;border-radius:9px;padding:0 6px}
+.aq.aq4{background:radial-gradient(circle,#fffbe6,#ffe9a3);box-shadow:0 0 10px rgba(255,200,40,.6)}
+.aq.aq5{border:3px solid transparent;background:linear-gradient(#fff6ff,#fff6ff) padding-box,linear-gradient(90deg,#ff5a5f,#ffb13b,#ffe34a,#5fd36e,#3fb8e6,#8b6bff,#ff5a5f) border-box;background-size:100% 100%,300% 100%;animation:aqrb 3s linear infinite;box-shadow:0 0 12px rgba(195,75,214,.45)}
+.aq.aq5::after{content:"✦";position:absolute;left:8px;top:4px;color:#ffb13b;animation:bob 1.2s infinite}
+@keyframes aqrb{0%{background-position:0 0,0 0}100%{background-position:0 0,300% 0}}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1499,7 +1503,7 @@ function resetScene(){showFish()}
 const FTR=[null,{c:300},{c:800,sh:3},{c:2000,sh:8},{c:5000,dia:3},{c:10000,dia:10}];
 function fishTierCheck(){const f=fsS();for(let t=1;t<=5;t++){if(f.tr[t])continue;if(FISH.filter(x=>x.t===t).every(x=>f.seen[x.id])){f.tr[t]=1;const r=FTR[t];S.coins+=r.c;S.shells+=r.sh||0;S.dia=(S.dia||0)+(r.dia||0);save();hud();setTimeout(()=>toast(`🏆 ¡Colección ${FT[t].n} completa! +${r.c} monedas${r.sh?` +${r.sh} conchas`:''}${r.dia?` +${r.dia} diamantes`:''}`),400)}}}
 function showAquarium(){const f=fsS();let h='';for(let t=5;t>=1;t--){const T=FT[t],L=FISH.filter(x=>x.t===t),got=L.filter(x=>f.seen[x.id]).length;h+=`<div class="aqh"><span style="color:${T.c}">${T.n}</span><span>${got}/${L.length}${f.tr[t]?' ✔':''}</span></div>`;
-  h+=L.map(x=>{const n=f.inv[x.id]||0,k=f.seen[x.id];return `<div class="aq${k?'':' unk'}" style="--fc:${k?T.c:'#d9c7a5'}">${fImg(x)}<b>${k?x.n:'???'}</b>${n?`<em>×${n}</em>`:''}</div>`}).join('')}
+  h+=L.map(x=>{const n=f.inv[x.id]||0,k=f.seen[x.id];return `<div class="aq${k?'':' unk'}${k&&t>=4?' aq'+t:''}" style="--fc:${k?T.c:'#d9c7a5'}">${fImg(x)}<b>${k?x.n:'???'}</b>${n?`<em>×${n}</em>`:''}</div>`}).join('')}
   const val=FISH.reduce((a,x)=>a+(f.inv[x.id]||0)*x.c,0);
   modal(`<h2>Tu acuario</h2><div class="aqgrid">${h}</div><p style="font-weight:700;font-size:13px;color:#8a5a2b;text-align:center;margin:8px 0">Descubre los 3 peces de una categoría para ganar su premio.</p><div class="btns"><button class="b3 g" id="aqBack">Volver a pescar</button><button class="b3 r" id="aqSell" ${val?'':'disabled'}>Vender todos · ${val.toLocaleString('es-ES')}</button></div>`);
   $('parch').style.width='min(520px,100%)';$('aqBack').onclick=showFish;
