@@ -524,7 +524,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .trk .tbar{display:block;height:10px;border-radius:6px;background:#5a3418;border:2px solid #f3d9a6;overflow:hidden;margin-top:2px}.trk .tbar i{display:block;height:100%;background:linear-gradient(#b8f27a,#4caf2a);transition:width .4s}
 .trk small{font:400 14px "Lilita One";color:#3f9a1c;text-align:right}
 @media(max-width:700px){.trk{right:auto;left:8px;top:auto;bottom:96px;width:200px;padding:6px 10px}}
-.trkk{position:absolute;left:-34px;top:-18px;width:56px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.trkk{position:absolute;left:-44px;top:-22px;width:52px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 .story{position:relative;height:min(62vh,440px);border-radius:16px;overflow:hidden;border:3px solid #7a3b1c;background:var(--bg,linear-gradient(#7fd3f5,#2fb3d6 55%,#f2d49b 56%))  center/cover;cursor:pointer;user-select:none}
 .story .por{position:absolute;bottom:64px;left:4%;height:66%;max-width:46%;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));animation:porin .45s cubic-bezier(.3,1.4,.5,1)}
 .story .por.r{left:auto;right:4%;scale:-1 1}
@@ -676,6 +676,7 @@ const appeal=()=>S.b.reduce((a,b)=>a+(b.nb?0:IT[b.id].app+bu(b)*2),0);
 const count=id=>S.b.filter(b=>b.id===id).length;
 const has=c=>S.b.some(b=>IT[b.id].c===c&&IT[b.id].inc);
 const need=l=>40*l*l;
+let hovB=null,hovG=null;function glowOn(c){c.save();c.shadowColor='rgba(255,244,170,1)';c.shadowBlur=22;try{c.filter='brightness(1.18)'}catch(e){}}
 let fireT=60,G=[],FX=[],SH=[],L=[],tool=null,moving=null,hover=null,tab='edif',cam={x:0,y:0,z:1},W=0,H=0,dpr=1,spawnT=1,tick=0,time=20,shellT=8,heliT=12,HELI=null,pineT=0,erupt=0,wantT=0;
 const happyAvg=()=>G.length?G.reduce((a,g)=>a+g.hp,0)/G.length:70;
 
@@ -1192,8 +1193,8 @@ function render(){const c=cx,nt=night();L=[];c.setTransform(dpr,0,0,dpr,0,0);c.c
   if(hover&&gid){const it=IT[gid],ok=canPlace(gid,hover.x,hover.y,moving);for(let i=0;i<it.sz;i++)for(let j=0;j<it.sz;j++){const p=iso(hover.x+i+.5,hover.y+j+.5);rdia(c,p.x,p.y,TW/2-1,TH/2-.5,6);c.fillStyle=ok?'rgba(80,255,120,.45)':'rgba(255,60,60,.45)';c.fill()}}
   if(hover&&(tool==='sell'||(tool==='move'&&!moving))){const bb=OCC.get(hover.x+','+hover.y);if(bb){const z=IT[bb.id].sz;for(let i=0;i<z;i++)for(let j=0;j<z;j++){const p=iso(bb.x+i+.5,bb.y+j+.5);dia(c,p.x,p.y,TW/2,TH/2);c.fillStyle=tool==='sell'?'rgba(255,60,60,.45)':'rgba(255,220,80,.5)';c.fill()}}}
   const ob=[];
-  for(const bb of S.b){if(bb===moving)continue;const z=IT[bb.id].sz;ob.push({d:bb.x+bb.y+z,f:()=>{const p=center(bb);drawB(c,bb,p,nt)}})}
-  for(const g of G)ob.push({d:g.x+g.y,f:()=>guest(c,g)});for(const k in WK){const g=WK[k].g;if(g)ob.push({d:g.x+g.y,f:()=>drawW(c,k)})}for(const r of S.trash)ob.push({d:r.x+r.y+1,f:()=>trashDraw(c,r)});
+  for(const bb of S.b){if(bb===moving)continue;const z=IT[bb.id].sz;ob.push({d:bb.x+bb.y+z,f:()=>{const p=center(bb);if(bb===hovB){glowOn(c);drawB(c,bb,p,nt);drawB(c,bb,p,nt);c.restore()}else drawB(c,bb,p,nt)}})}
+  for(const g of G)ob.push({d:g.x+g.y,f:()=>{if(g===hovG){glowOn(c);guest(c,g);guest(c,g);c.restore()}else guest(c,g)}});for(const k in WK){const g=WK[k].g;if(g)ob.push({d:g.x+g.y,f:()=>drawW(c,k)})}for(const r of S.trash)ob.push({d:r.x+r.y+1,f:()=>trashDraw(c,r)});
   if(hover&&gid){const z=IT[gid].sz;ob.push({d:hover.x+hover.y+z,f:()=>{c.globalAlpha=.65;const p=iso(hover.x+z/2,hover.y+z/2);if(!drawSpr(c,gid,moving?bu(moving):0,p.x,p.y,moving&&moving.r)){c.save();c.translate(p.x,p.y);c.scale(PS,PS);if(D[gid])D[gid](c,0,0,time,nt);c.restore()}c.globalAlpha=1}})}
   ob.sort((p,q)=>p.d-q.d).forEach(o=>o.f());
   for(const g of G){const gp=iso(g.x,g.y),gd=g.x+g.y;let hid=false;
@@ -1257,10 +1258,10 @@ function charm(ch){const cc=costOf(ch);if((S.bk||0)<cc){toast(`Necesitas ${cc} c
 let down=null;
 cv.addEventListener('pointerdown',e=>{closeCtx();down={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,drag:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hover=toTile(toWorld(e.clientX-r.left,e.clientY-r.top));
-  if(!down&&e.pointerType==='mouse'){const w=toWorld(e.clientX-r.left,e.clientY-r.top),t=hover;let h=false;try{h=!!(t&&(OCC.get(t.x+','+t.y)||hasTrash(t.x,t.y)))||!!hitB(w)}catch(_){}cv.classList.toggle('hand',h)}
+  if(!down&&e.pointerType==='mouse'){const w=toWorld(e.clientX-r.left,e.clientY-r.top),t=hover;hovB=null;hovG=null;try{let bg=null,bd=20;for(const g of G){const p=iso(g.x,g.y),d=Math.min(Math.hypot(w.x-p.x,w.y-(p.y-16)),Math.hypot(w.x-p.x,w.y-(p.y-36)));if(d<bd){bd=d;bg=g}}hovG=bg;if(!hovG)hovB=hitB(w)||(t&&OCC.get(t.x+','+t.y))||null}catch(_){}cv.classList.toggle('hand',!!(hovB||hovG||(t&&hasTrash(t.x,t.y))))}
   if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.drag=true;if(down.drag){cam.x=down.cx+dx;cam.y=down.cy+dy}}});
 cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();if(down&&!down.drag){hover=toTile(toWorld(e.clientX-r.left,e.clientY-r.top));click(e.clientX-r.left,e.clientY-r.top)}down=null});
-cv.addEventListener('pointerleave',()=>{if(!down)hover=null});
+cv.addEventListener('pointerleave',()=>{if(!down)hover=null;hovB=null;hovG=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)},{passive:false});
 function zoom(k){cam.z=Math.max(.4,Math.min(2.4,cam.z*k));placeCtx()}
 $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
