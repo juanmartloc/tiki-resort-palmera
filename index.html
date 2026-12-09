@@ -81,6 +81,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <main class="stage" id="stage">
   <canvas id="cv"></canvas>
   <div class="mis" id="mis"></div>
+  <button class="trk" id="trk" hidden title="Ver misiones"><b id="trkT"></b><span id="trkM"></span><span class="tbar"><i id="trkB"></i></span><small id="trkP"></small></button>
   <div class="wants" id="wants"></div>
   <div class="mapbtns"><button class="hb" id="zin" aria-label="Acercar" title="Acercar">+</button><button class="hb" id="zout" aria-label="Alejar" title="Alejar">−</button><button class="hb wkb" id="gardBtn" title="Jardinero: recoge la fruta por ti" aria-label="Jardinero"><i></i><span>Jardinero</span></button><button class="hb wkb" id="trashBtn" title="Barrendero: recoge la basura por ti" aria-label="Barrendero"><i></i><span>Barrendero</span></button><button class="hb" id="musBtn" aria-label="Música" title="Música" aria-expanded="false"></button><div class="volpop" id="volPop"><b>Música</b><input type="range" id="volR" min="0" max="100" step="1" aria-label="Volumen de la música"><span id="volT">35%</span></div></div>
   <div class="corner bc"><button class="islbtn" id="islBtn" aria-label="Mis islas"><img src="ui/n_islands.webp" alt=""><span>Mis islas <b id="islCnt"></b></span></button></div>
@@ -518,6 +519,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @keyframes aqrb{0%{background-position:0 0,0 0}100%{background-position:0 0,300% 0}}
 #fruitStat{position:relative}.bkc{position:absolute;left:50%;bottom:-26px;transform:translateX(-30%);display:flex;align-items:center;gap:3px;background:linear-gradient(#a5672f,#7a4a20);border:2px solid #4a2810;border-radius:12px;padding:0 9px 0 3px;height:27px;font:400 18px "Lilita One";color:#fff;text-shadow:0 1px 0 #3a1c08;box-shadow:0 2px 2px rgba(0,0,0,.3);white-space:nowrap}.bkc i{width:28px;height:28px;background:url(ui/jz_basket.webp) center/contain no-repeat;margin-top:-4px}
 .aqd{margin-top:3px;border:2px solid #2f7f9e;border-radius:9px;background:linear-gradient(#bdefff,#6fd0f2);color:#0f4a66;font:400 13px "Lilita One";padding:1px 8px;display:inline-flex;align-items:center;gap:2px;cursor:pointer;box-shadow:0 2px 0 #2f7f9e}.aqd .dia{width:16px;height:15px}.aqd:active{transform:translateY(2px);box-shadow:none}
+.trk{position:absolute;right:88px;top:84px;width:230px;text-align:left;display:grid;gap:3px;padding:8px 12px 9px;border-radius:14px;background:linear-gradient(#fffaf0,#f6e3b8);border:3px solid #b5762f;box-shadow:0 3px 0 #7a4a20,0 6px 12px rgba(0,0,0,.25);color:#5a3a1a;cursor:pointer;pointer-events:auto;z-index:5}
+.trk b{font:400 13px "Lilita One";color:#b5762f;letter-spacing:.3px}.trk span{font-weight:800;font-size:13.5px;line-height:1.25}
+.trk .tbar{display:block;height:10px;border-radius:6px;background:#5a3418;border:2px solid #f3d9a6;overflow:hidden;margin-top:2px}.trk .tbar i{display:block;height:100%;background:linear-gradient(#b8f27a,#4caf2a);transition:width .4s}
+.trk small{font:400 14px "Lilita One";color:#3f9a1c;text-align:right}
+@media(max-width:700px){.trk{right:auto;left:8px;top:auto;bottom:96px;width:200px;padding:6px 10px}}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1431,6 +1437,16 @@ function volcHTML(){const act=[pineT>0?`🍍 Piña de oro · ${Math.ceil(pineT)}
    <div class="vgrid">${CHARMS.map(ch=>{const c=costOf(ch),ok=(S.bk||0)>=c&&(!ch.dia||(S.dia||0)>=ch.dia);return `<div class="vcard${ch.dia?' gem':''}"><div class="vic"><img src="ui/vo_${ch.id}.webp" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${ch.em}'}))"></div><b>${ch.n}</b><small>${ch.txt}</small><button class="b3 ${ok?'g':'r'} vbtn" data-of="${ch.id}" ${ok?'':'disabled'}>Ofrecer · ${c}<span class="bk"></span>${ch.dia?` + ${ch.dia}<span class="dia"></span>`:''}</button></div>`}).join('')}</div></div>`}
 setInterval(()=>{const v=document.querySelector('.vact');if(!v)return;const act=[pineT>0?`🍍 Piña de oro · ${Math.ceil(pineT)} s`:'',idolT>0?`💎 Ídolo de diamante · ${fmtS(idolT*1000)}`:''].filter(Boolean);v.innerHTML=act.map(a=>`<span>${a}</span>`).join('')},1000);
 
+// ---- seguimiento de la misión actual ----
+function misProg(m){if(!m)return[];const src=m.ok.toString().replace(/^\(\)\s*=>\s*/,'');const out=[];
+  for(const part of src.split('&&')){const mm=part.match(/^(.*?)>=\s*([\d.]+)\s*$/);if(!mm){let ok=false;try{ok=!!eval(part)}catch(e){}out.push({cur:ok?1:0,tgt:1,pct:false});continue}
+    let cur=0;try{cur=+eval(mm[1])||0}catch(e){}out.push({cur:Math.min(cur,+mm[2]),tgt:+mm[2],pct:/happyAvg/.test(mm[1])})}return out}
+function progTxt(P){return P.map(q=>q.tgt===1&&!q.pct?(q.cur?'Hecho':'Pendiente'):q.pct?`${Math.round(q.cur)} / ${q.tgt} %`:`${Math.floor(q.cur).toLocaleString('es-ES')} / ${q.tgt.toLocaleString('es-ES')}`).join(' · ')}
+function progPct(P){return P.length?P.reduce((a,q)=>a+Math.min(1,q.cur/q.tgt),0)/P.length:0}
+function updTrk(){const e=$('trk');if(!e)return;const L=curMIS(),i=miGet(),m=L[i];if(!m||S.trkOff){e.hidden=true;return}e.hidden=false;const P=misProg(m);
+  $('trkT').textContent=`Misión ${i+1} de ${L.length}`;$('trkM').textContent=m.t;$('trkB').style.width=Math.round(progPct(P)*100)+'%';$('trkP').textContent=progTxt(P)}
+$('trk').onclick=()=>{misSeen=S.isl+':'+miGet();showMisMenu(S.isl)};setInterval(updTrk,700);setTimeout(updTrk,0);
+
 // ---- cofres sorpresa ----
 let CHS=[];const BKI=new Image();BKI.src='ui/jz_basket.webp';const CHI=new Image();CHI.src='ui/en_chest.webp';
 function chestRoll(x,y,pr){if(location.hash==='#chest')pr=1;if(CHS.filter(c=>c.isl===S.isl).length>=3||Math.random()>=pr)return;let best=null;for(let r=0;r<=2&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r;dx++){const a=x+dx,b=y+dy;if(walkable(a,b)&&!hasTrash(a,b)&&!CHS.some(c=>c.x===a&&c.y===b)){best={x:a,y:b};break}}
@@ -1575,7 +1591,7 @@ function showMisMenu(isl){const L=MISL[isl]||MIS,pr=Math.min(L.length,(S.mis||{}
   const own=[...S.owned].sort((a,b)=>(ISLANDS[a].tier||1)-(ISLANDS[b].tier||1)||a-b);
   const rw=m=>`<span class="mrw"><span class="coin"></span>${m.r.toLocaleString('es-ES')}${m.sh?`<span class="shell"></span>${m.sh}`:''}</span>`;
   const row=(m,i)=>{const st=i<pr?'done':i===pr?'now':'todo';
-    return `<div class="mrow ${st}"><span class="mst"><img src="ui/mm_${st==='done'?'ok':st==='now'?'spy':'lock'}.webp" alt=""></span><div class="mtx"><b>${i+1}. ${m.t}</b>${st==='now'?`<small>${here?'Tu misión actual':'Misión actual de esta isla'}</small>`:st==='done'?'<small>Completada</small>':''}</div>${rw(m)}${st==='now'&&here&&m.ids?`<button class="b3 g mgo" data-go="1">Ir a la tienda</button>`:''}</div>`};
+    return `<div class="mrow ${st}"><span class="mst"><img src="ui/mm_${st==='done'?'ok':st==='now'?'spy':'lock'}.webp" alt=""></span><div class="mtx"><b>${i+1}. ${m.t}</b>${st==='now'?`<small>${here?'Tu misión actual · '+progTxt(misProg(m)):'Misión actual de esta isla'}</small>`:st==='done'?'<small>Completada</small>':''}</div>${rw(m)}${st==='now'&&here&&m.ids?`<button class="b3 g mgo" data-go="1">Ir a la tienda</button>`:''}</div>`};
   const sec=(t,arr)=>arr.length?`<h4 class="msec">${t}</h4>${arr.join('')}`:'';
   const rows=L.map(row),now=rows.slice(pr,pr+1),done=rows.slice(0,pr).reverse(),todo=rows.slice(pr+1);
   modal(`<h2>Misiones</h2>${own.length>1?`<div class="vtabs">${own.map(i=>`<button class="vtab${i===isl?' on':''}" data-mi="${i}">${esc(islNm(i))}${i===S.isl?' <i>📍</i>':''}</button>`).join('')}</div>`:''}
