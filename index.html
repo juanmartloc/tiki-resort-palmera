@@ -27,9 +27,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .invbox span{font-size:13px;opacity:.85}.invrow{display:flex;gap:6px}.invrow input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:2px solid #d9b56a;border-radius:8px;background:#fff}
 .ondot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ccf4e;box-shadow:0 0 0 2px #fff,0 0 6px #3ccf4e;margin-right:6px;vertical-align:1px}
 </style>
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d78b8">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1779,7 +1779,7 @@ $('moreBtn').onclick=showMore;
 // ---- instalar como app ----
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 async function installApp(){if(isApp()){toast('¡Ya estás jugando desde la app!');return}
   if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted')toast('¡Palmera Resort instalado!');return}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -2083,12 +2083,12 @@ async function showFriends(){if(!SB){modal(`<h2>Amigos</h2><p style="font-weight
   if(error){modal(`<h2>Amigos</h2><p>No se han podido cargar los jugadores. Inténtalo de nuevo.</p>`);return}
   const day=new Date().toDateString();S.gl=S.gl||{};
   modal(`<h2>Amigos</h2><p style="margin:0 0 8px;font-weight:700">Clasificación de resorts · has entrado como ${esc(MYNAME)}</p>${hlpBox()}<div class="flist">${ps.map((p,i)=>`<div class="frow${p.id===ME?' me':''}"><span class="pos">${i+1}</span><div class="fav"><img src="ui/av_${AVS.includes(p.av)?p.av:'tiki'}.webp" alt=""><span><span class="nm">${p.id!==ME&&isOn(p)?'<i class="ondot" title="Jugando ahora"></i>':''}${esc(p.id===ME?'Tú':p.name)}</span><small>Nivel ${+p.lvl||1} · atractivo ${+p.app||0} · ${+p.n||1} ${(+p.n||1)>1?'islas':'isla'}</small>${p.id!==ME&&reqOpen(p.req)?`<small class="freq"><img src="ui/en_help.webp" alt="">Pide ${p.req.k==='fruit'?'fruta':'conchas'} · ${Math.min(p.req.got||0,p.req.need)}/${p.req.need}</small>`:''}</span></div><div class="acts">${p.id!==ME&&reqOpen(p.req)?`<button class="b3 g hlpb" data-h="${i}" ${(S.helped||{})[p.id]===p.req.id?'disabled':''}>${(S.helped||{})[p.id]===p.req.id?'Ayudado ✔':'Ayudar'}</button>`:''}<button class="b3 g" data-v="${i}">Visitar</button>${p.id!==ME?`<button class="b3 r" data-g="${i}" ${giftLeft(p.id)>0?'disabled':''}>${giftLeft(p.id)>0?fmtT(giftLeft(p.id)):'Regalar'}</button>`:''}</div></div>`).join('')}</div>
-  ${ps.length<2?'<p style="margin-top:10px">Aún no hay más jugadores. ¡Invita a tus amigos con el enlace de abajo!</p>':''}<div class="invbox"><b>Invita a tus amigos</b><span>Mándales este enlace para que se creen una cuenta y aparezcan aquí:</span><div class="invrow"><input id="invurl" readonly value="${location.origin}/"><button class="b3 g" id="invcp">Copiar</button></div>${navigator.share?'<button class="b3 g" id="invsh" style="margin-top:6px">Compartir por WhatsApp, etc.</button>':''}</div><div class="btns" style="margin-top:12px"><button class="b3 r" id="lout" style="font-size:14px;padding:4px 14px;min-height:34px">Cerrar sesión</button></div>`);
+  ${ps.length<2?'<p style="margin-top:10px">Aún no hay más jugadores. ¡Invita a tus amigos con el enlace de abajo!</p>':''}<div class="invbox"><b>Invita a tus amigos</b><span>Mándales este enlace para que se creen una cuenta y aparezcan aquí:</span><div class="invrow"><input id="invurl" readonly value="${location.origin}${location.pathname.replace(/index\.html$/,'')}"><button class="b3 g" id="invcp">Copiar</button></div>${navigator.share?'<button class="b3 g" id="invsh" style="margin-top:6px">Compartir por WhatsApp, etc.</button>':''}</div><div class="btns" style="margin-top:12px"><button class="b3 r" id="lout" style="font-size:14px;padding:4px 14px;min-height:34px">Cerrar sesión</button></div>`);
   $('parch').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>showVisit(ps[+b.dataset.v]));
   $('parch').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>sendGift(ps[+b.dataset.g].id,rnd()<.5?'shells':'fruit',b));
   $('parch').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>helpFriend(ps[+b.dataset.h],b));
   $('parch').querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>askHelp(b.dataset.rq));ps.forEach(p=>{if(p.id!==ME)hlpSeen[p.id]=p.req&&p.req.id});hlpDot();
-  const iu=location.origin+'/';$('invcp').onclick=async()=>{try{await navigator.clipboard.writeText(iu)}catch(e){$('invurl').select();document.execCommand('copy')}toast('¡Enlace copiado! Pégalo en WhatsApp')};
+  const iu=location.origin+location.pathname.replace(/index\.html$/,'');$('invcp').onclick=async()=>{try{await navigator.clipboard.writeText(iu)}catch(e){$('invurl').select();document.execCommand('copy')}toast('¡Enlace copiado! Pégalo en WhatsApp')};
   if($('invsh'))$('invsh').onclick=()=>navigator.share({title:'Palmera Resort',text:'¡Juega conmigo a Palmera Resort! Crea tu isla tropical:',url:iu}).catch(()=>{});
   $('lout').onclick=async()=>{await cloudSave();await SB.auth.signOut();ME=null;MYNAME='';clearInterval(syncT);clearInterval(liveT);clearInterval(visT);updAcc();closeM();toast('Has cerrado sesión')}}
 $('friendsBtn').onclick=showFriends;$('giftBtn').onclick=showFriends;updAcc();
