@@ -1050,7 +1050,7 @@ function showExpand(){const n=tierOwned(),u=UNL[n];
   const lock=u?`<div class="isc lockc"><div class="q">?</div><b>¡Desbloquea una nueva isla!</b><div class="req" style="margin:6px 0;font-size:13px">Requisitos:<br><span style="color:${S.lvl>=u.lvl?'#3f9a1c':'#b8352b'}">Nivel ${u.lvl}</span> · y pagar ${u.c.toLocaleString('es-ES')} monedas o ${u.sh} conchas</div><div class="btns" style="gap:8px"><button class="b3 g" id="uC" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.lvl>=u.lvl&&S.coins>=u.c?'':'disabled'}>${u.c.toLocaleString('es-ES')} monedas</button><button class="b3 r" id="uS" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.lvl>=u.lvl&&S.shells>=u.sh?'':'disabled'}>${u.sh} conchas</button></div><button class="b3 g" id="uD" style="font-size:13px;padding:4px 10px;min-height:34px;margin-top:6px" ${(S.dia||0)>=u.dia?'':'disabled'}>Sin esperar · ${u.dia} <span class="dia"></span></button></div>`:'<div class="isc lockc"><b>¡Tienes todas las islas!</b></div>';
   const fi=ISLANDS.findIndex(d=>d.special==='feria'),feria=fi>=0&&!S.owned.includes(fi)?`<div class="isc lockc feriac"><div class="q">🎡</div><b>¡Isla Feria!</b><div class="req" style="margin:6px 0;font-size:13px">Un parque de atracciones entero. No necesitas nivel: solo monedas.</div><button class="b3 g" id="uF" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.coins>=FERIA_COST?'':'disabled'}>Comprar · ${FERIA_COST.toLocaleString('es-ES')} monedas</button></div>`:'';
   modal(`<h2>Mis islas</h2><p style="margin:0 0 10px;font-weight:700">${ISLAND.vol}: ${ISLAND.perk}</p><div class="isg">${cards}${lock}${feria}</div>`);
-  $('parch').querySelectorAll('[data-th]').forEach(cv=>{const i=+cv.dataset.th;cv.width=480;cv.height=300;const bl=(i===S.isl?S.b:((S.other||{})[i]||{}).b||[]).filter(b=>IT[b.id]).map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]);cv._t=(i===S.isl?S.trash:((S.other||{})[i]||{}).trash||[]).map(r=>[r.x,r.y,r.t]);drawSnap(cv,i,bl,1.3)});
+  $('parch').querySelectorAll('[data-th]').forEach(cv=>{const i=+cv.dataset.th;cv.width=480;cv.height=300;cv._g=gList(i);const bl=(i===S.isl?S.b:((S.other||{})[i]||{}).b||[]).filter(b=>IT[b.id]).map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]);cv._t=(i===S.isl?S.trash:((S.other||{})[i]||{}).trash||[]).map(r=>[r.x,r.y,r.t]);drawSnap(cv,i,bl,1.3)});
   $('parch').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goIsland(+b.dataset.go));
   if($('uF'))$('uF').onclick=()=>{if(S.coins<FERIA_COST){toast('No tienes monedas suficientes');return}S.coins-=FERIA_COST;S.owned.push(fi);gain(150);save();hud();goIsland(fi,true);if(STORY.feria&&!(S.story||{}).feria)setTimeout(()=>playStory('feria'),2600)};
   if($('uC')){$('uC').onclick=()=>unlockIsland('c');$('uS').onclick=()=>unlockIsland('s');$('uD').onclick=()=>unlockIsland('d')};return;
@@ -1298,7 +1298,7 @@ function canPlace(id,x,y,ign){const it=IT[id];if(it.fo&&!isFeria())return false;
 const nearWalk=b=>{const z=IT[b.id].sz;for(let i=-1;i<=z;i++)for(let j=-1;j<=z;j++){if(i>=0&&i<z&&j>=0&&j<z)continue;if(walkable(b.x+i,b.y+j))return true}return false};
 function pickTarget0(g){const at=S.b.filter(b=>IT[b.id].inc&&!busy(b)&&(!IT[b.id].zone||nearWalk(b)));
   if(g.v>=g.max||(!at.length&&g.v>=2)){g.leave=true;g.tg=null;g.tx=SPAWN.x+.5;g.ty=SPAWN.y+.5;return}
-  if(!at.length||rnd()<.35){const R=reach(),gx=Math.floor(g.x),gy=Math.floor(g.y);if(R.length){let bt=null,bd=-1;for(let k=0;k<6;k++){const c=R[(rnd()*R.length)|0],d=Math.hypot(c[0]-gx,c[1]-gy);if(d>bd){bd=d;bt=c}}g.tg=null;g.tx=bt[0]+.5;g.ty=bt[1]+.5;return}}
+  if(!at.length||rnd()<.35){const gk=Object.keys(gMap());if(gk.length&&rnd()<.6){const q=gk[(rnd()*gk.length)|0].split(',').map(Number);if(walkable(q[0],q[1])){g.tg=null;g.tx=q[0]+.5;g.ty=q[1]+.5;return}}const R=reach(),gx=Math.floor(g.x),gy=Math.floor(g.y);if(R.length){let bt=null,bd=-1;for(let k=0;k<6;k++){const c=R[(rnd()*R.length)|0],d=Math.hypot(c[0]-gx,c[1]-gy);if(d>bd){bd=d;bt=c}}g.tg=null;g.tx=bt[0]+.5;g.ty=bt[1]+.5;return}}
   const fav=at.filter(b=>IT[b.id].c===g.want),b=fav.length&&rnd()<.65?pick(fav):pick(at),z=IT[b.id].sz;g.tg=b;
   const slots=[];for(let i=-1;i<=z;i++)for(let j=-1;j<=z;j++){if(i>=0&&i<z&&j>=0&&j<z)continue;const x=b.x+i,y=b.y+j;if(walkable(x,y))slots.push([x,y])}
   if(!slots.length){g.tx=b.x+z/2;g.ty=b.y+z+.2;return}
@@ -1308,11 +1308,19 @@ function pickTarget0(g){const at=S.b.filter(b=>IT[b.id].inc&&!busy(b)&&(!IT[b.id
 const walkT=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return false;const t=T[y*N+x];return t===2||t===5||t===6};
 const walkable=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return false;const t=T[y*N+x];return (t===2||t===5||t===6)&&!OCC.has(x+','+y)};
 function route(g){const sx=Math.floor(g.x),sy=Math.floor(g.y),tx=Math.floor(g.tx),ty=Math.floor(g.ty);if(sx===tx&&sy===ty)return[];
+  {const gm=gMap();if(Object.keys(gm).length)return routeW(sx,sy,tx,ty,gm)}
   const K=(x,y)=>y*N+x,prev=new Int32Array(N*N).fill(-1),seen=new Uint8Array(N*N),q=[K(sx,sy)];seen[K(sx,sy)]=1;let found=false;
   while(q.length){const c=q.shift(),cx=c%N,cy=(c/N)|0;if(cx===tx&&cy===ty){found=true;break}
     for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const k=K(nx,ny);if(seen[k])continue;
       const ok=(nx===tx&&ny===ty)||walkable(nx,ny);if(!ok)continue;if(dx&&dy&&(!walkable(cx+dx,cy)||!walkable(cx,cy+dy)))continue;seen[k]=1;prev[k]=c;q.push(k)}}
   if(!found)return null;const path=[];let c=K(tx,ty);while(c!==K(sx,sy)&&c>=0){path.unshift({x:c%N+.5+(rnd()-.5)*.35,y:((c/N)|0)+.5+(rnd()-.5)*.35});c=prev[c]}path.pop();return path}
+// con suelo pintado: los caminos cuestan menos, así que los turistas van por ellos
+function routeW(sx,sy,tx,ty,gm){const K=(x,y)=>y*N+x,dist=new Float32Array(N*N).fill(1e9),prev=new Int32Array(N*N).fill(-1),done=new Uint8Array(N*N),open=[K(sx,sy)];dist[K(sx,sy)]=0;let found=false;
+  while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(dist[open[i]]<dist[open[bi]])bi=i;const c=open[bi];open[bi]=open[open.length-1];open.pop();if(done[c])continue;done[c]=1;const cx=c%N,cy=(c/N)|0;if(cx===tx&&cy===ty){found=true;break}
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const k=K(nx,ny);if(done[k])continue;
+      const ok=(nx===tx&&ny===ty)||walkable(nx,ny);if(!ok)continue;if(dx&&dy&&(!walkable(cx+dx,cy)||!walkable(cx,cy+dy)))continue;
+      const w=(dx&&dy?1.414:1)*(gm[nx+','+ny]?.4:1),nd=dist[c]+w;if(nd<dist[k]){dist[k]=nd;prev[k]=c;open.push(k)}}}
+  if(!found)return null;const path=[];let c=K(tx,ty);while(c!==K(sx,sy)&&c>=0){path.unshift({x:c%N+.5+(rnd()-.5)*.25,y:((c/N)|0)+.5+(rnd()-.5)*.25});c=prev[c]}path.pop();return path}
 // casillas por las que se puede pasear, alcanzables desde el muelle
 let REACH=null,REACHK='';
 function reach(){const key=S.isl+'|'+S.b.length+'|'+S.ring+'|'+OCC.size;if(REACH&&REACHK===key)return REACH;REACHK=key;
@@ -1997,8 +2005,9 @@ const wkId=()=>Math.floor((Date.now()+3*864e5)/(7*864e5));
 function wkRoll(){const w=wkId();if(S.wk!==w){if(S.wk!=null){S.pw=S.wk;S.pwp=S.wkp||0}S.wk=w;S.wkp=0}}
 let rkCols=true,rkAt=0;
 async function rkSync(force){if(!SB||!ME||(!force&&Date.now()-rkAt<15000))return;rkAt=Date.now();wkRoll();try{const {error}=await SB.from('profiles').update({wk:S.wk,wkp:S.wkp||0,pw:S.pw??null,pwp:S.pwp??null}).eq('id',ME);rkCols=!error}catch(e){rkCols=false}}
-const islsData=()=>{const o={};for(const i of S.owned){const l=i===S.isl?S.b:((S.other||{})[i]||{}).b||[];o[i]={b:l.filter(b=>IT[b.id]).map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]),nm:islNm(i)}}return o};
-const liveSig=()=>JSON.stringify([S.owned.length,S.av,islNm(),S.lvl,S.isl,S.owned.length,S.b.map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]),S.trash.map(r=>[r.x,r.y,r.t])]);
+const islsData=()=>{const o={};for(const i of S.owned){const l=i===S.isl?S.b:((S.other||{})[i]||{}).b||[];o[i]={b:l.filter(b=>IT[b.id]).map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]),nm:islNm(i),g:gList(i)}}return o};
+const gList=i=>Object.entries((S.gnd||{})[i]||{}).map(([key,k])=>{const[x,y]=key.split(',').map(Number);return[x,y,k]});
+const liveSig=()=>JSON.stringify([JSON.stringify(S.gnd||{}).length,S.owned.length,S.av,islNm(),S.lvl,S.isl,S.owned.length,S.b.map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]),S.trash.map(r=>[r.x,r.y,r.t])]);
 async function liveSync(){if(!SB||!ME||writing)return;const sig=liveSig();if(sig===lastSig&&Date.now()-(liveSync.at||0)<45000)return;
   try{const {error}=await SB.from('profiles').update({av:S.av||'tiki',iname:islNm(),isls:islsData(),lvl:S.lvl,app:appeal(),isl:S.isl,n:S.owned.length,b:S.b.map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]),t:S.trash.map(r=>[r.x,r.y,r.t]),updated_at:new Date().toISOString()}).eq('id',ME);if(!error){lastSig=sig;liveSync.at=Date.now()}}catch(e){}rkSync()}
 async function checkCleanups(){if(!SB||!ME)return;try{const {data,error}=await SB.from('cleanups').select('id,from_id,x,y').eq('to_id',ME);if(error||!data||!data.length)return;
@@ -2023,6 +2032,7 @@ async function sendGift(fid,k,btn){S.gl=S.gl||{};if(giftLeft(fid)>0){toast(`Podr
   const {error}=await SB.from('gifts').insert({to_id:fid,from_id:ME,k,n:k==='shells'?2:5});if(error){toast('No se pudo enviar el regalo');return}S.gl[fid]=Date.now();save();toast('¡Regalo enviado! Podrás enviarle otro en 10 minutos');if(btn)btn.disabled=true}
 function drawSnap(cv,isl,blist,zm){const d=ISLANDS[isl],im=THUMB[isl],c=cv.getContext('2d'),W=cv.width,H=cv.height,k=d.k,x0=ICTR.x-d.cx*k,y0=ICTR.y-d.cy*k,f=Math.min(W/(d.w*k),H/(d.h*k))*(zm||1);
   const go=()=>{c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.translate(W/2,H/2);c.scale(f,f);c.translate(-(x0+d.w*k/2),-(y0+d.h*k/2));c.drawImage(im,x0,y0,d.w*k,d.h*k);
+    for(const q of (cv._g||[])){const gi=GI[q[2]];if(gi&&gi.complete&&gi.naturalWidth){const pp=iso(q[0]+.5,q[1]+.5);c.drawImage(gi,pp.x-TW/2-1,pp.y-TH/2-.5,TW+2,TH+1)}}
     const bs=(blist||[]).map(a=>({id:a[0],x:a[1],y:a[2],u:a[3],r:!!a[4]})).filter(b=>IT[b.id]).sort((a,b)=>(a.x+a.y+IT[a.id].sz)-(b.x+b.y+IT[b.id].sz));for(const b of bs)drawB(c,b,center(b),0,b.u,0);for(const t of (cv._t||[]))trashDraw(c,{x:t[0],y:t[1],t:t[2]})};
   if(im.complete)go();else im.onload=go;setTimeout(go,800)}
 const isOn=p=>p&&p.updated_at&&Date.now()-new Date(p.updated_at).getTime()<70000;
@@ -2034,7 +2044,7 @@ function showVisit(p){const me=p.id===ME;const day=new Date().toDateString();S.c
   const info=()=>{const on=isOn(cur),nt=(cur.t||[]).length,left=5-(S.cl[cur.id]||0);$('vOn').innerHTML=on?'<i class="ondot"></i>Jugando ahora · en directo':'Desconectado · última vez '+(cur.updated_at?new Date(cur.updated_at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'—');
     $('vL').textContent=+cur.lvl||1;$('vA').textContent=+cur.app||0;
     $('vT').textContent=me?(nt?`Tu isla tiene ${nt} ${nt>1?'basuras':'basura'}.`:'Tu isla está limpia.'):nt?(left>0?`Toca la basura para recogerla (+2 monedas cada una). Hoy puedes recoger ${left} más en esta isla.`:'Ya has recogido 5 basuras hoy en esta isla. ¡Vuelve mañana!'):'¡Su isla está limpia!'};
-  const draw=()=>{const here=sel===(cur.isl||0);cv._t=here?cur.t||[]:[];drawSnap(cv,sel,here?cur.b:((cur.isls||{})[sel]||{}).b||[]);$('vN').textContent=here?(((cur.isls||{})[sel]||{}).nm||cur.iname||ISLANDS[sel].name):(((cur.isls||{})[sel]||{}).nm||ISLANDS[sel].name)+' (aquí no está ahora)';tabs();info()};draw();
+  const draw=()=>{const here=sel===(cur.isl||0);cv._t=here?cur.t||[]:[];cv._g=((cur.isls||{})[sel]||{}).g||[];drawSnap(cv,sel,here?cur.b:((cur.isls||{})[sel]||{}).b||[]);$('vN').textContent=here?(((cur.isls||{})[sel]||{}).nm||cur.iname||ISLANDS[sel].name):(((cur.isls||{})[sel]||{}).nm||ISLANDS[sel].name)+' (aquí no está ahora)';tabs();info()};draw();
   clearInterval(visT);visT=setInterval(async()=>{if(!$('modal').classList.contains('on')||$('vis')!==cv){clearInterval(visT);return}
     const {data}=await SB.from('profiles').select('id,name,av,iname,isls,lvl,app,isl,n,b,t,updated_at').eq('id',p.id).maybeSingle();if(data&&$('vis')===cv){const ch=JSON.stringify([data.b,data.t,data.isl,data.isls])!==JSON.stringify([cur.b,cur.t,cur.isl,cur.isls]);if(data.isl!==cur.isl&&sel===cur.isl)sel=data.isl;cur=data;if(ch)draw();else info()}},4000);
   if(!me)cv.onclick=async e=>{if(sel!==(cur.isl||0))return;const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*cv.width/r.width,my=(e.clientY-r.top)*cv.height/r.height,T=visTx(cv,cur.isl||0);
