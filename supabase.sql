@@ -75,3 +75,9 @@ alter table public.profiles add column if not exists iname text;
 
 -- 8) Todas las islas del jugador (para las visitas)
 alter table public.profiles add column if not exists isls jsonb;
+
+-- 9) Ranking semanal
+alter table public.profiles add column if not exists wk int;
+alter table public.profiles add column if not exists wkp int not null default 0;
+alter table public.profiles add column if not exists pw int;
+alter table public.profiles add column if not exists pwp int;
