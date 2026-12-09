@@ -1,0 +1,17 @@
+{
+  "name": "Palmera Resort",
+  "short_name": "Palmera",
+  "description": "Crea tu resort tropical, recibe turistas y visita las islas de tus amigos.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1d78b8",
+  "theme_color": "#1d78b8",
+  "lang": "es",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

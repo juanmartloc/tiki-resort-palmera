@@ -27,6 +27,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .invbox span{font-size:13px;opacity:.85}.invrow{display:flex;gap:6px}.invrow input{flex:1;min-width:0;font:inherit;font-size:14px;padding:6px 8px;border:2px solid #d9b56a;border-radius:8px;background:#fff}
 .ondot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ccf4e;box-shadow:0 0 0 2px #fff,0 0 6px #3ccf4e;margin-right:6px;vertical-align:1px}
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d78b8">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Palmera">
 </head>
 <body>
 <div class="app">
@@ -87,7 +94,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="mapbtns"><button class="hb" id="zin" aria-label="Acercar" title="Acercar">+</button><button class="hb" id="zout" aria-label="Alejar" title="Alejar">−</button><button class="hb wkb" id="gardBtn" title="Jardinero: recoge la fruta por ti" aria-label="Jardinero"><i></i><span>Jardinero</span></button><button class="hb wkb" id="trashBtn" title="Barrendero: recoge la basura por ti" aria-label="Barrendero"><i></i><span>Barrendero</span></button><button class="hb" id="musBtn" aria-label="Música" title="Música" aria-expanded="false"></button><div class="volpop" id="volPop"><b>Música</b><input type="range" id="volR" min="0" max="100" step="1" aria-label="Volumen de la música"><span id="volT">35%</span></div></div>
   <div class="corner bc"><button class="islbtn" id="islBtn" aria-label="Mis islas"><img src="ui/n_islands.webp" alt=""><span>Mis islas <b id="islCnt"></b></span></button></div>
   <div class="corner bl"><button class="sq lbl big" id="shopBtn" aria-label="Tienda"><span>Tienda</span></button><button class="sq lbl" id="giftBtn" aria-label="Regalos"><span>Regalos</span></button><button class="sq lbl" id="volBtn" aria-label="Volcán"><span>Volcán</span></button><button class="sq lbl" id="fishBtn" aria-label="Pescar"><span id="fishL">Pescar</span><b class="nb" id="fishDot" hidden></b></button></div>
-  <div class="corner br"><button class="sq lbl" id="rankBtn" title="Ranking semanal" aria-label="Ranking semanal"><span>Ranking</span></button><button class="sq lbl" id="helpBtn" title="Ayuda" aria-label="Ayuda"><span>Ayuda</span></button><button class="sq lbl big" id="friendsBtn"><span>Entrar</span></button></div>
+  <div class="corner br"><button class="sq lbl" id="moreBtn" aria-label="Más"><span>Más</span><b class="nb" id="moreDot" hidden>!</b></button><button class="sq lbl" id="rankBtn" title="Ranking semanal" aria-label="Ranking semanal"><span>Ranking</span></button><button class="sq lbl" id="helpBtn" title="Ayuda" aria-label="Ayuda"><span>Ayuda</span></button><button class="sq lbl big" id="friendsBtn"><span>Entrar</span></button></div>
   <div class="toasts" id="toasts"></div>
   <div class="ctx" id="ctx"></div>
   <div class="hint">Toca a un turista triste para darle un raspado (10 monedas)<br>Arrastra para mover · rueda para zoom · Esc para soltar</div>
@@ -559,6 +566,31 @@ button:disabled{cursor:url(ui/cur_arrow.png) 0 0,not-allowed!important}
 .dmr b{font-weight:800;font-size:15px;color:#4a2a12}.dmr small{font:400 13px "Lilita One";color:#8a5a2b}.dmr .dbar{display:block;height:10px;border-radius:6px;background:#5a3418;border:2px solid #f3d9a6;overflow:hidden;margin:5px 0 2px}.dmr .dbar i{display:block;height:100%;background:linear-gradient(#b8f27a,#4caf2a)}
 .dmr.ok{border-color:#5fae2e;background:linear-gradient(#fbffe9,#dff3b4)}.dmr.done{opacity:.7}.dmr>img{width:40px}.dmr .b3{font-size:14px;min-height:36px;padding:2px 10px;white-space:nowrap}
 .dmbonus{display:flex;align-items:center;gap:12px;text-align:left;margin-top:10px;padding:8px 12px;border-radius:14px;background:linear-gradient(#f2fbff,#cdeefb);border:3px solid #58b6d8}.dmbonus img{width:62px}.dmbonus div{flex:1}.dmbonus b{display:block;font:400 17px "Lilita One";color:#0f4a66}.dmbonus small{font-weight:700;color:#2f6f8e;font-size:12.5px}.dmbonus.ok{animation:bob 1.4s ease-in-out infinite}
+
+/* ===== versión móvil (vertical) ===== */
+#moreBtn{display:none}
+@media (max-width:600px){
+ .hud{padding:6px 6px 2px!important;gap:2px 4px!important;align-items:flex-start}
+ .hud .who{width:100%;margin-bottom:0}
+ .hud .stat{zoom:.72;margin:0!important}
+ .hud .stat.pf .bkc{zoom:1}
+ .who .ava{width:46px!important;height:44px!important}.islnm{font-size:14px!important}.tour{font-size:12px!important}
+ #misBtn,#carveBtn,#strkBtn,#dmBtn,#whlBtn{zoom:.74;right:4px!important}
+ #misBtn{top:190px!important}#carveBtn{display:none!important}#strkBtn{top:292px!important}#dmBtn{top:400px!important}#whlBtn{top:530px!important}
+ #giftBtn,#volBtn,#rankBtn,#helpBtn{display:none!important}
+ #moreBtn{display:block;background:radial-gradient(circle at 50% 45%,#fff8e1 0 52%,#e8a846 53% 62%,#7a3b1c 63% 70%,transparent 71%)!important}
+ #moreBtn::before{content:"⋯";position:absolute;inset:0;display:grid;place-items:center;font:400 30px "Lilita One";color:#7a3b1c;line-height:.6}
+ .corner.bl,.corner.br{gap:2px!important}
+ .corner .sq{zoom:.86}
+ .mapbtns #zin,.mapbtns #zout,.mapbtns #musBtn,.mapbtns .volpop{display:none!important}
+ .mapbtns{top:150px!important;bottom:auto!important;transform:none!important;justify-content:flex-start!important;height:auto!important}.mapbtns .wkb{zoom:.8}
+ .trk{width:168px!important;bottom:92px!important;left:6px!important;padding:5px 8px 6px!important}.trk span{font-size:12px!important}.trk b{font-size:11px!important}.trk small{font-size:12px!important}.trkk{width:38px!important;left:-6px!important;top:-30px!important}
+ .islbtn img{width:78px!important}
+ .toasts{top:auto!important;bottom:150px}
+}
+.moreg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.morei{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:linear-gradient(#fffaf0,#f6e3b8);border:3px solid #d9a24a;box-shadow:0 3px 0 #b07c2e;font:400 14px "Lilita One";color:#5a2e10}
+.morei img{width:52px;height:52px;object-fit:contain}.morei .mic{font-size:38px;line-height:52px}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1315,6 +1347,11 @@ cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();if(down&&
 cv.addEventListener('pointerleave',()=>{if(!down)hover=null;hovB=null;hovG=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)},{passive:false});
 function zoom(k){cam.z=Math.max(.4,Math.min(2.4,cam.z*k));placeCtx()}
+// pellizcar con dos dedos para hacer zoom
+const PTS=new Map();let pinch=null;const pdist=()=>{const[a,b]=[...PTS.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});if(PTS.size===2){pinch={d0:pdist(),z0:cam.z};down=null}});
+cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&PTS.size>=2){cam.z=Math.max(.4,Math.min(2.4,pinch.z0*pdist()/pinch.d0));placeCtx()}});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{PTS.delete(e.pointerId);if(PTS.size<2)pinch=null}));
 $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeCtx();shopOpen(false);tool=null;moving=null;buildShop()}});
 
@@ -1570,7 +1607,7 @@ function playStory(key,done){const ch=STORY[key];if(!ch)return done&&done();let 
     const next=()=>{if(typing){clearInterval(typing);typing=null;t.textContent=sc.x;$('stN').hidden=false;return}i++;if(i>=ch.sc.length)finish();else show()};
     $('stS').onclick=next;$('stNext').onclick=()=>{if(typing){clearInterval(typing);typing=null}i++;if(i>=ch.sc.length)finish();else show()};$('stSkip').onclick=finish};
   const finish=()=>{clearInterval(typing);S.story=S.story||{};S.story[key]=1;save();closeM();done&&done()};show()}
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='hStory')showStoryMenu()});
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='hStory')showStoryMenu();if(e.target&&e.target.id==='hInst'){closeM();installApp()}});
 function showStoryMenu(){const seen=S.story||{},keys=Object.keys(STORY).filter(k=>k==='intro'||seen[k]||+k.slice(1)<=S.owned.filter(i=>!(ISLANDS[i]||{}).special).length);
   modal(`<h2>La historia</h2><div class="stlist">${keys.map(k=>`<button class="b3 g" data-st="${k}" style="font-size:15px">${STORY[k].t}<span>▶</span></button>`).join('')}</div><p style="font-weight:700;color:#8a5a2b;font-size:13px;margin:10px 0 0">Desbloquea islas para descubrir nuevos capítulos.</p>`);
   $('parch').style.width='min(440px,100%)';$('parch').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>playStory(b.dataset.st,showStoryMenu))}
@@ -1610,6 +1647,20 @@ async function helpFriend(p,btn){if(!p||!reqOpen(p.req))return;S.helped=S.helped
   S.helped[p.id]=p.req.id;const c=50+S.lvl*10;S.coins+=c;S.helpN=(S.helpN||0)+1;gain(15);save();hud();btn.textContent='Ayudado ✔';toast(`¡Has ayudado a ${p.name}! +${c} monedas`);hlpDot()}
 async function hlpPoll(){if(!SB||!ME||!hlpCols)return;try{const {data,error}=await SB.from('profiles').select('id,req').not('req','is',null).neq('id',ME).limit(100);if(error)return;for(const p of data)hlpSeen[p.id]=reqOpen(p.req)?p.req.id:null;hlpDot()}catch(e){}}
 function hlpDot(){const d=$('frDot');if(!d)return;S.helped=S.helped||{};d.hidden=!Object.entries(hlpSeen).some(([id,rid])=>rid&&S.helped[id]!==rid)}
+
+// ---- móvil: menú «Más» ----
+const MORE=[['giftBtn','Regalos','ui/n_gift.webp'],['volBtn','Volcán','ui/n_volcano.webp'],['rankBtn','Ranking','ui/en_trophy.webp'],['carveBtn','Taller tiki','ui/n_carve.webp'],['helpBtn','Ayuda',''],['musBtn','Música','']];
+function showMore(){modal(`<h2>Más</h2><div class="moreg">${MORE.map(([id,n,ic])=>`<button class="morei" data-mo="${id}">${ic?`<img src="${ic}" alt="">`:`<span class="mic">${id==='helpBtn'?'❓':'🎵'}</span>`}<b>${n}</b></button>`).join('')}<button class="morei" data-mo="zfit"><span class="mic">🔍</span><b>Centrar isla</b></button><button class="morei" data-mo="inst"><img src="icon-192.png" alt="" style="border-radius:12px"><b>Instalar app</b></button></div>`);$('parch').style.width='min(420px,100%)';
+  $('parch').querySelectorAll('[data-mo]').forEach(b=>b.onclick=()=>{const id=b.dataset.mo;closeM();if(id==='zfit'){try{fitCam()}catch(e){}return}if(id==='inst'){installApp();return}if(id==='musBtn'){const v=$('volR').value;modal(`<h2>Música</h2><p style="font-weight:800">Volumen: <b id="mvT">${v}%</b></p><input type="range" id="mvR" min="0" max="100" step="1" value="${v}" style="width:90%;accent-color:#3f9a1c"><div class="btns"><button class="b3 g" id="mvOk">Vale</button></div>`);$('parch').style.width='min(360px,100%)';$('mvR').oninput=e=>{const r=$('volR');r.value=e.target.value;r.dispatchEvent(new Event('input',{bubbles:true}));$('mvT').textContent=e.target.value+'%'};$('mvOk').onclick=closeM;return}setTimeout(()=>$(id).click(),60)})}
+$('moreBtn').onclick=showMore;
+// ---- instalar como app ----
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e});
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+async function installApp(){if(isApp()){toast('¡Ya estás jugando desde la app!');return}
+  if(instEv){instEv.prompt();const r=await instEv.userChoice;instEv=null;if(r.outcome==='accepted')toast('¡Palmera Resort instalado!');return}
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  modal(`<h2>Instalar la app</h2><img src="icon-192.png" alt="" style="width:90px;border-radius:20px;box-shadow:0 3px 8px rgba(0,0,0,.3)"><div style="text-align:left;font-weight:800;line-height:1.5;margin-top:10px">${ios?'<p>En el iPhone, desde <b>Safari</b>:</p><p>1. Pulsa el botón <b>Compartir</b> (el cuadrado con la flecha hacia arriba).</p><p>2. Elige <b>«Añadir a pantalla de inicio»</b>.</p><p>3. Pulsa <b>Añadir</b>. ¡Ya tienes el icono de Palmera!</p>':'<p>En el móvil, desde <b>Chrome</b>:</p><p>1. Pulsa el menú <b>⋮</b> (arriba a la derecha).</p><p>2. Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.</p><p>3. Confirma. ¡Ya tienes el icono de Palmera!</p>'}</div><div class="btns"><button class="b3 g" id="instOk">Vale</button></div>`);$('instOk').onclick=closeM}
 
 // ---- ranking semanal ----
 const RKP=[{d:10,c:5000},{d:6,c:3000},{d:3,c:1500}];
@@ -1814,7 +1865,7 @@ function showMisMenu(isl){const L=MISL[isl]||MIS,pr=Math.min(L.length,(S.mis||{}
   $('parch').style.width='min(640px,100%)';
   $('parch').querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>showMisMenu(+b.dataset.mi));
   const g=$('parch').querySelector('[data-go]');if(g)g.onclick=()=>{closeM();const id=misIds()[0];if(id){const it=IT[id];tab=it.zone?'playa':it.c==='aloj'?'aloj':it.c==='deco'?'deco':'edif'}buildShop();shopOpen(true)}}
-$('helpBtn').onclick=()=>modal(`<h2>Cómo se juega</h2><div style="text-align:left;font-weight:700;line-height:1.5"><p>🛖 Abre la <b>Tienda</b> (abajo a la izquierda), elige un edificio y tócalo en la isla para colocarlo.</p><p>🪙 Toca las monedas que salen de tus atracciones para recogerlas.</p><p>🙂 Toca a un turista triste para darle un raspado (10 monedas).</p><p>🗑️ Recoge la basura tocándola: si hay mucha, los turistas se enfadan.</p><p>🏗️ Toca cualquier edificio para mejorarlo, moverlo, rotarlo o venderlo.</p><p>⛵ Pulsa el barco <b>VIAJAR</b> para ir a tus otras islas.</p><p>🏆 En <b>Amigos</b> puedes visitar las islas de tus amigos, recoger su basura y enviarles regalos.</p><p>🔍 Arrastra para moverte por la isla y usa la rueda o los botones + y − para el zoom.</p></div><div class="btns"><button class="b3 r" id="hStory">📖 Ver la historia</button><button class="b3 g" onclick="document.getElementById('modal').classList.remove('on')">¡Entendido!</button></div>`);{const hs=$('hStory');if(hs)hs.onclick=()=>showStoryMenu()}
+$('helpBtn').onclick=()=>modal(`<h2>Cómo se juega</h2><div style="text-align:left;font-weight:700;line-height:1.5"><p>🛖 Abre la <b>Tienda</b> (abajo a la izquierda), elige un edificio y tócalo en la isla para colocarlo.</p><p>🪙 Toca las monedas que salen de tus atracciones para recogerlas.</p><p>🙂 Toca a un turista triste para darle un raspado (10 monedas).</p><p>🗑️ Recoge la basura tocándola: si hay mucha, los turistas se enfadan.</p><p>🏗️ Toca cualquier edificio para mejorarlo, moverlo, rotarlo o venderlo.</p><p>⛵ Pulsa el barco <b>VIAJAR</b> para ir a tus otras islas.</p><p>🏆 En <b>Amigos</b> puedes visitar las islas de tus amigos, recoger su basura y enviarles regalos.</p><p>🔍 Arrastra para moverte por la isla y usa la rueda o los botones + y − para el zoom.</p></div><div class="btns"><button class="b3 r" id="hStory">📖 Ver la historia</button><button class="b3 r" id="hInst">📲 Instalar app</button><button class="b3 g" onclick="document.getElementById('modal').classList.remove('on')">¡Entendido!</button></div>`);{const hs=$('hStory');if(hs)hs.onclick=()=>showStoryMenu()}
 
 for(const b of S.b)if((b.u||0)>=maxU(b)){b.u=maxU(b)-1;delete b.ut;delete b.nu}
 migrMis();buildShop();showMis();hud();carveUI();workUI();
