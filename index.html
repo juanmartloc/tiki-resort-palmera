@@ -537,6 +537,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .schap{position:absolute;left:0;right:0;top:14px;text-align:center;font:400 22px "Lilita One";color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .stbtns{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
 .stlist{display:grid;gap:8px;text-align:left}.stlist button{display:flex;justify-content:space-between;align-items:center}
+html,body,canvas,.modal,.parch{cursor:url(ui/cur_arrow.png) 0 0,auto}
+button,a,label,select,.card,.tab,.vtab,.islnm,.ava,.trk,.story,.fscene,.aq,.day,.sq,.bigb,.islbtn,canvas.hand,[data-of],[data-go],[data-mi],[data-st]{cursor:url(ui/cur_hand.png) 1 0,pointer!important}
+button:disabled{cursor:url(ui/cur_arrow.png) 0 0,not-allowed!important}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1254,6 +1257,7 @@ function charm(ch){const cc=costOf(ch);if((S.bk||0)<cc){toast(`Necesitas ${cc} c
 let down=null;
 cv.addEventListener('pointerdown',e=>{closeCtx();down={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,drag:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hover=toTile(toWorld(e.clientX-r.left,e.clientY-r.top));
+  if(!down&&e.pointerType==='mouse'){const w=toWorld(e.clientX-r.left,e.clientY-r.top),t=hover;let h=false;try{h=!!(t&&(OCC.get(t.x+','+t.y)||hasTrash(t.x,t.y)))||!!hitB(w)}catch(_){}cv.classList.toggle('hand',h)}
   if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.drag=true;if(down.drag){cam.x=down.cx+dx;cam.y=down.cy+dy}}});
 cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();if(down&&!down.drag){hover=toTile(toWorld(e.clientX-r.left,e.clientY-r.top));click(e.clientX-r.left,e.clientY-r.top)}down=null});
 cv.addEventListener('pointerleave',()=>{if(!down)hover=null});
