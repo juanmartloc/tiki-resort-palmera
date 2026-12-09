@@ -58,6 +58,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <button class="sq" id="misBtn" title="Misiones" aria-label="Misiones"><span class="nb" id="misDot" hidden>!</span></button>
   <button class="sq lbl" id="carveBtn" title="Taller tiki: talla y gana conchas" aria-label="Taller tiki"><span id="carveL">Taller</span></button>
   <button class="sq lbl" id="strkBtn" title="Premio diario" aria-label="Premio diario"><span id="strkL">Racha</span><b class="nb" id="strkDot" hidden>!</b></button>
+  <button class="sq lbl" id="dmBtn" title="Misiones diarias" aria-label="Misiones diarias"><span id="dmL">Diarias</span><b class="nb" id="dmDot" hidden>!</b></button>
   <button class="sq lbl" id="whlBtn" title="Ruleta de la suerte" aria-label="Ruleta de la suerte"><span id="whlL">Ruleta</span><b class="nb" id="whlDot" hidden>!</b><b class="whlcnt" id="whlCnt" hidden></b></button>
 </header>
 
@@ -552,6 +553,12 @@ button:disabled{cursor:url(ui/cur_arrow.png) 0 0,not-allowed!important}
 .hbtns{display:flex;gap:8px;margin-top:6px}.hbtns .b3{font-size:13px;min-height:32px;padding:2px 12px}
 .freq{display:flex!important;align-items:center;gap:4px;color:#2c8a10!important;font-weight:800}.freq img{width:20px}
 #friendsBtn{position:relative}#friendsBtn .nb{position:absolute;right:2px;top:0}
+#dmBtn{position:absolute;right:8px;top:344px;width:70px;height:70px;background:url(ui/en_cal.webp) center/contain no-repeat;border:0;box-shadow:none}#dmBtn span{font-size:12px;bottom:-12px;white-space:nowrap}#dmBtn.ready{animation:bob 1.4s ease-in-out infinite}#dmBtn .nb{position:absolute;right:4px;top:2px}
+.dmhead{display:flex;align-items:center;gap:12px;text-align:left;background:#fff3c4;border:2px solid #e2b64e;border-radius:14px;padding:8px 12px;margin-bottom:10px}.dmhead img{width:64px}.dmhead b{display:block;font:400 17px "Lilita One";color:#7a3b1c}.dmhead small{font-weight:700;color:#8a5a2b;font-size:12.5px}
+.dml{display:grid;gap:8px}.dmr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;background:linear-gradient(#fffaf0,#f6e3b8);border:3px solid #d9a24a;box-shadow:0 3px 0 #b07c2e}
+.dmr b{font-weight:800;font-size:15px;color:#4a2a12}.dmr small{font:400 13px "Lilita One";color:#8a5a2b}.dmr .dbar{display:block;height:10px;border-radius:6px;background:#5a3418;border:2px solid #f3d9a6;overflow:hidden;margin:5px 0 2px}.dmr .dbar i{display:block;height:100%;background:linear-gradient(#b8f27a,#4caf2a)}
+.dmr.ok{border-color:#5fae2e;background:linear-gradient(#fbffe9,#dff3b4)}.dmr.done{opacity:.7}.dmr>img{width:40px}.dmr .b3{font-size:14px;min-height:36px;padding:2px 10px;white-space:nowrap}
+.dmbonus{display:flex;align-items:center;gap:12px;text-align:left;margin-top:10px;padding:8px 12px;border-radius:14px;background:linear-gradient(#f2fbff,#cdeefb);border:3px solid #58b6d8}.dmbonus img{width:62px}.dmbonus div{flex:1}.dmbonus b{display:block;font:400 17px "Lilita One";color:#0f4a66}.dmbonus small{font-weight:700;color:#2f6f8e;font-size:12.5px}.dmbonus.ok{animation:bob 1.4s ease-in-out infinite}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1274,7 +1281,7 @@ function collect(bb){if(ripe(bb)){harvest(bb);return true}const amt=Math.floor(b
 function click(sx,sy){const w=toWorld(sx,sy),t=toTile(w);
   
   if(tool==='move'){if(!moving){const bb=OCC.get(t.x+','+t.y);if(bb){moving=bb;toast('Elige dónde colocarlo')}}else{if(canPlace(moving.id,t.x,t.y,moving)){moving.x=t.x;moving.y=t.y;reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});save();moving=null;tool=null;buildShop()}else toast('No cabe ahí · Esc para cancelar')}return}
-  if(tool&&IT[tool]){if(canPlace(tool,t.x,t.y)){const it=IT[tool],pc=costN(tool);S.coins-=pc;{const bt=bTime(tool);S.b.push({id:tool,x:t.x,y:t.y,s:0,nb:1,nu:0,uT:bt*1000,ut:Date.now()+bt*1000})}reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});gain(Math.ceil(pc/10));const p=center(S.b[S.b.length-1]);FX.push({x:p.x,y:p.y-20,t:0,txt:'-'+pc,col:'#fff'});tool=null;save();hud();buildShop()}
+  if(tool&&IT[tool]){if(canPlace(tool,t.x,t.y)){const it=IT[tool],pc=costN(tool);S.coins-=pc;S.bltN=(S.bltN||0)+1;{const bt=bTime(tool);S.b.push({id:tool,x:t.x,y:t.y,s:0,nb:1,nu:0,uT:bt*1000,ut:Date.now()+bt*1000})}reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});gain(Math.ceil(pc/10));const p=center(S.b[S.b.length-1]);FX.push({x:p.x,y:p.y-20,t:0,txt:'-'+pc,col:'#fff'});tool=null;save();hud();buildShop()}
     else if(hasTrash(t.x,t.y))toast('Limpia primero la basura');else if(S.coins<IT[tool].cost)toast('No tienes monedas suficientes');else if(IT[tool].zone==='water')toast(T[t.y*N+t.x]===7?'Ponlo pegado a la orilla para que lleguen los turistas':'Este edificio va en el agua de la laguna');else if(IT[tool].zone==='beach')toast('Este edificio va en la arena de la playa');else if(!own(t.x,t.y)&&land(t.x,t.y))toast('Ese terreno aún no es tuyo: amplía la isla');return}
   if(tool==='sell'){const bb=OCC.get(t.x+','+t.y);if(bb){collect(bb);const back=Math.floor(IT[bb.id].cost/2);S.coins+=back;S.b.splice(S.b.indexOf(bb),1);reocc();toast(`Vendido: +${back} monedas`);save();hud();buildShop()}return}
   for(const bb of S.b){if(bb.id!=='fruit'||busy(bb)||(S.fruit||0)<bkCost(bb))continue;const p=center(bb);if(Math.hypot(w.x-(p.x+30),w.y-(p.y-hgt(bb)+4))<17){makeBasket(bb);return}}
@@ -1488,7 +1495,7 @@ function showJuice(){jzTick();const z=jzS(),lv=jzMax();
 function shopOpen(o){$('shopP').classList.toggle('open',o);$('shopBg').classList.toggle('on',o);$('shopBtn').classList.toggle('on',o)}
 $('shopBtn').onclick=()=>shopOpen(!$('shopP').classList.contains('open'));$('shopX').onclick=()=>shopOpen(false);$('shopBg').onclick=()=>shopOpen(false);
 function bkCost(bb){return BK_FRUIT-(bb?bu(bb):0)}
-function makeBasket(bb){const k=bkCost(bb);if((S.fruit||0)<k){toast(`Necesitas ${k} frutas para una cesta`);return}S.fruit-=k;S.bk=(S.bk||0)+1;
+function makeBasket(bb){const k=bkCost(bb);if((S.fruit||0)<k){toast(`Necesitas ${k} frutas para una cesta`);return}S.fruit-=k;S.bk=(S.bk||0)+1;S.bkN=(S.bkN||0)+1;
   const p=center(bb);FX.push({x:p.x,y:p.y-hgt(bb)-10,t:0,txt:'+1 cesta',col:'#ffd166'});gain(3);save();hud();buildShop();toast(`¡Cesta de fruta lista! Tienes ${S.bk}. Ofrécelas en el volcán`)}
 
 // ---- ventana del volcán ----
@@ -1712,6 +1719,34 @@ function showAquarium(){const f=fsS();let h='';for(let t=5;t>=1;t--){const T=FT[
   $('parch').style.width='min(520px,100%)';$('aqBack').onclick=showFish;
   $('parch').querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{const x=FISH.find(q=>q.id===b.dataset.sd),g=DSELL[x.t];if(!(f.inv[x.id]>0))return;f.inv[x.id]--;S.dia=(S.dia||0)+g;save();hud();toast(`Has vendido ${x.n} por ${g} ${g>1?'diamantes':'diamante'}`);const sc=$('parch').querySelector('.aqgrid').scrollTop;showAquarium();$('parch').querySelector('.aqgrid').scrollTop=sc})}
 $('fishBtn').onclick=showFish;setTimeout(fishUI,0);setInterval(fishUI,20000);
+
+// ---- misiones diarias ----
+const DMP=[
+ {k:'col',t:n=>`Recoge ${n.toLocaleString('es-ES')} monedas`,n:()=>Math.round((300+S.lvl*120)/50)*50},
+ {k:'cleaned',t:n=>`Limpia ${n} basuras`,n:()=>8},
+ {k:'harv',t:n=>`Recoge fruta de los árboles ${n} veces`,n:()=>5},
+ {k:'shc',t:n=>`Recoge ${n} conchas en la playa`,n:()=>5},
+ {k:'fishN',t:n=>`Pesca ${n} peces`,n:()=>3},
+ {k:'charms',t:n=>`Haz ${n} ofrenda al volcán`,n:()=>1},
+ {k:'vipN',t:n=>`Atiende a ${n} turista VIP`,n:()=>1},
+ {k:'chN',t:n=>`Abre ${n} cofre sorpresa`,n:()=>1},
+ {k:'helpN',t:n=>`Ayuda a ${n} amigo`,n:()=>1},
+ {k:'whlN',t:n=>`Gira la ruleta ${n} veces`,n:()=>2},
+ {k:'bltN',t:n=>`Construye ${n} edificios`,n:()=>2},
+ {k:'bkN',t:n=>`Prepara ${n} cestas de fruta`,n:()=>2}];
+function dmState(){const d=dayN();if(!S.dm||S.dm.d!==d){const pool=DMP.filter(m=>m.k!=='helpN'||(typeof ME!=='undefined'&&ME));const pick=[];while(pick.length<3){const m=pool[(Math.random()*pool.length)|0];if(!pick.includes(m))pick.push(m)}
+  S.dm={d,L:pick.map(m=>({k:m.k,n:m.n(),b:S[m.k]||0,c:0})),bonus:0};save()}return S.dm}
+const dmProg=m=>Math.min(m.n,(S[m.k]||0)-m.b),dmRew=()=>({c:Math.round((150+S.lvl*25)/10)*10,sh:1});
+function dmUI(){const D=dmState(),ready=D.L.some(m=>!m.c&&dmProg(m)>=m.n)||(!D.bonus&&D.L.every(m=>m.c));$('dmDot').hidden=!ready;$('dmBtn').classList.toggle('ready',ready);const done=D.L.filter(m=>m.c).length;$('dmL').textContent=`Diarias ${done}/3`}
+function showDaily2(){const D=dmState(),r=dmRew(),left=(()=>{const t=new Date();t.setHours(24,0,0,0);return t-Date.now()})();
+  const rows=D.L.map((m,i)=>{const P=DMP.find(x=>x.k===m.k),pr=dmProg(m),ok=pr>=m.n;return `<div class="dmr${m.c?' done':ok?' ok':''}"><div><b>${P.t(m.n)}</b><span class="dbar"><i style="width:${Math.round(pr/m.n*100)}%"></i></span><small>${Math.floor(pr).toLocaleString('es-ES')} / ${m.n.toLocaleString('es-ES')}</small></div>${m.c?'<img src="ui/mm_ok.webp" alt="Hecha">':`<button class="b3 ${ok?'g':'r'}" data-dm="${i}" ${ok?'':'disabled'}>+${r.c.toLocaleString('es-ES')} <span class="coin" style="display:inline-block;width:16px;height:16px;vertical-align:middle"></span> +${r.sh}<span class="shell" style="display:inline-block;width:16px;height:16px;vertical-align:middle"></span></button>`}</div>`}).join('');
+  const all=D.L.every(m=>m.c);
+  modal(`<h2>Misiones diarias</h2><div class="dmhead"><img src="ui/en_cal.webp" alt=""><div><b>Nuevas misiones en ${fmtT(Math.max(0,left))}</b><small>Completa las 3 y abre el cofre de diamantes.</small></div></div><div class="dml">${rows}</div>
+   <div class="dmbonus${all&&!D.bonus?' ok':''}"><img src="ui/dia_chest.webp" alt=""><div><b>${D.bonus?'¡Cofre abierto! Vuelve mañana':'Cofre diario'}</b><small>${D.bonus?'Hoy ya lo tienes':'1 diamante y 3 conchas al completar las 3 misiones'}</small></div>${D.bonus?'':`<button class="b3 g" id="dmBon" ${all?'':'disabled'}>Abrir</button>`}</div>`);
+  $('parch').style.width='min(520px,100%)';
+  $('parch').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{const m=D.L[+b.dataset.dm];if(m.c||dmProg(m)<m.n)return;m.c=1;S.coins+=r.c;S.shells+=r.sh;gain(10);save();hud();dmUI();toast(`¡Misión diaria completada! +${r.c} monedas`);showDaily2()});
+  if($('dmBon'))$('dmBon').onclick=()=>{if(D.bonus||!D.L.every(m=>m.c))return;D.bonus=1;S.dia=(S.dia||0)+1;S.shells+=3;gain(20);save();hud();dmUI();toast('¡Cofre diario! +1 diamante y 3 conchas');showDaily2()}}
+$('dmBtn').onclick=showDaily2;setTimeout(dmUI,0);setInterval(dmUI,3000);
 
 // ---- ruleta de la suerte ----
 const WHL=[{k:'c',v:100,w:22,col:'#ffd23f'},{k:'sh',v:2,w:16,col:'#ff9ebb'},{k:'f',v:10,w:16,col:'#ff8a3d'},{k:'c',v:300,w:14,col:'#5fc8ff'},{k:'bk',v:1,w:12,col:'#8fd65e'},{k:'sh',v:5,w:8,col:'#c77dff'},{k:'dia',v:1,w:4,col:'#3fb8e6'},{k:'big',v:1,w:8,col:'#ff5a5f'}];
