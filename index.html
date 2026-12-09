@@ -445,7 +445,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .dhead{display:flex;align-items:center;justify-content:center;gap:10px;font:400 20px "Lilita One";color:#7a3b1c;margin:-4px 0 8px}.dhead img{width:34px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 12px}
 .day{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 2px 8px;border-radius:12px;background:linear-gradient(#fff8e6,#f6e0ae);border:3px solid #d9a24a;box-shadow:0 2px 0 #b07c2e;font:400 13px "Lilita One";color:#7a3b1c}
-.day i{font-style:normal;font-size:12px;color:#a06a2c}.day img{width:40px;height:40px;object-fit:contain}.day b{font-weight:400;font-size:14px;display:flex;align-items:center;gap:1px}.day b .shell{width:16px;height:16px}
+.day i{font-style:normal;font-size:12px;color:#a06a2c}.day img{width:40px;height:40px;object-fit:contain}.day b{font-weight:400;font-size:14px;display:flex;flex-direction:column;align-items:center;line-height:1.15;max-width:100%}.day b i{font-style:normal;font-size:inherit;color:inherit;display:flex;align-items:center;gap:1px;white-space:nowrap}.day b .shell,.day b .dia{width:15px;height:15px}.day.big b{font-size:13px}
 .day.got{filter:saturate(.5);opacity:.75}.day.got::after{content:"";position:absolute;right:-6px;top:-8px;width:26px;height:26px;background:url(ui/mm_ok.webp) center/contain no-repeat}
 .day.today{border-color:#5fae2e;background:linear-gradient(#fbffe9,#dff3b4);box-shadow:0 0 0 3px rgba(95,174,46,.45),0 2px 0 #2c6410;animation:bob 1.4s ease-in-out infinite}
 .day.big{grid-column:span 1;background:linear-gradient(#fff3c4,#ffd76a)}.day.big img{width:48px;height:48px}
@@ -1394,7 +1394,7 @@ const dScale=()=>1+Math.floor((S.lvl||1)/5)*.5;
 function dState(){const st=S.dly||{d:-9,n:0},today=dayN(),can=st.d!==today,cont=st.d===today-1||st.d===today,streak=can?(cont?st.n:0):st.n;return {st,today,can,streak,idx:can?streak%7:(st.n-1)%7}}
 function dRew(r){const k=dScale();return {c:r.c?Math.round(r.c*k):0,sh:r.sh||0,f:r.f||0,dia:r.dia||0}}
 function dIcon(r){return r.chest?'ui/en_chest_o.webp':r.sh&&!r.c?'sprites/shell_0.webp':r.f?'sprites/fr_orange.webp':'sprites/coin.webp'}
-function dTxt(r,plain){const v=dRew(r);return plain?[v.c?v.c.toLocaleString('es-ES')+' monedas':'',v.sh?v.sh+' conchas':'',v.f?v.f+' de fruta':'',v.dia?v.dia+' diamante':''].filter(Boolean).join(' + '):[v.c?v.c.toLocaleString('es-ES'):'',v.sh?(v.c?' + ':'')+v.sh+'<span class="shell"></span>':'',v.f?v.f+' fruta':'',v.dia?' + '+v.dia+'<span class="dia"></span>':''].join('')}
+function dTxt(r,plain){const v=dRew(r);return plain?[v.c?v.c.toLocaleString('es-ES')+' monedas':'',v.sh?v.sh+' conchas':'',v.f?v.f+' de fruta':'',v.dia?v.dia+' diamante':''].filter(Boolean).join(' + '):[v.c?`<i>${v.c.toLocaleString('es-ES')}</i>`:'',(v.sh||v.dia)?`<i>${v.sh?v.sh+'<span class="shell"></span>':''}${v.dia?(v.sh?' ':'')+v.dia+'<span class="dia"></span>':''}</i>`:'',v.f?`<i>${v.f} fruta</i>`:''].join('')}
 function strkUI(){const d=dState();$('strkL').textContent=d.can?'¡Premio!':`Racha ${d.streak}`;$('strkBtn').classList.toggle('ready',d.can);$('strkDot').hidden=!d.can}
 function showDaily(){const d=dState(),dayNum=d.can?d.streak+1:d.st.n,wk=Math.floor((dayNum-1)/7);
   const cells=DREW.map((r,i)=>{const n=wk*7+i+1,got=n<dayNum||(!d.can&&n===dayNum),today=d.can&&n===dayNum;return `<div class="day${got?' got':''}${today?' today':''}${r.chest?' big':''}"><i>Día ${n}</i><img src="${dIcon(r)}" alt=""><b>${dTxt(r)}</b></div>`}).join('');
