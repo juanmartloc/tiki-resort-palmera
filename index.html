@@ -591,6 +591,10 @@ button:disabled{cursor:url(ui/cur_arrow.png) 0 0,not-allowed!important}
 .moreg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .morei{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:linear-gradient(#fffaf0,#f6e3b8);border:3px solid #d9a24a;box-shadow:0 3px 0 #b07c2e;font:400 14px "Lilita One";color:#5a2e10}
 .morei img{width:52px;height:52px;object-fit:contain}.morei .mic{font-size:38px;line-height:52px}
+.gcard .gimg{width:72px;height:72px;border-radius:10px;object-fit:cover;border:2px solid #d9a24a;margin:4px auto}
+.gbar{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:linear-gradient(#fffaf0,#f6e3b8);border:3px solid #b5762f;box-shadow:0 4px 0 #7a4a20,0 8px 16px rgba(0,0,0,.3);z-index:6;white-space:nowrap}
+.gbar img{width:42px;height:42px;border-radius:8px;object-fit:cover;border:2px solid #d9a24a}.gbar b{display:block;font:400 16px "Lilita One";color:#5a2e10}.gbar small{font-weight:700;color:#8a5a2b;font-size:12px}.gbar .b3{font-size:14px;min-height:34px;padding:2px 12px}
+@media(max-width:600px){.gbar{bottom:96px;gap:6px;padding:6px 8px}.gbar small{display:none}.gbar .b3{font-size:12px;padding:2px 8px}}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -744,7 +748,24 @@ function fixLayout(){let moved=0;for(const b of [...S.b]){const z=IT[b.id].sz;le
 fixLayout();
 const isFeria=()=>ISLAND.special==='feria';
 const capacity=()=>isFeria()?Math.min(30,4+Math.round(S.b.filter(b=>!b.nb&&IT[b.id].inc).length*1.5)):Math.min(30,2+Math.round(S.b.reduce((a,b)=>a+(b.nb?0:(IT[b.id].cap||0)*CMUL[bu(b)]),0)*.5));
-const appeal=()=>S.b.reduce((a,b)=>a+(b.nb?0:IT[b.id].app+bu(b)*2),0);
+// ---- suelo pintable ----
+const GND={stone:{n:'Camino de piedras',c:10},sand:{n:'Arena dorada',c:5},gravel:{n:'Grava blanca',c:6},flower:{n:'Césped con flores',c:8},wood:{n:'Tablones de madera',c:12},brick:{n:'Adoquines rojizos',c:15},tiki:{n:'Baldosas tiki',c:20},shell:{n:'Camino de conchas',c:25}};
+const GI={};for(const k in GND){const i=new Image();i.src=`ui/gnd_${k}.webp`;GI[k]=i}
+const gMap=()=>{S.gnd=S.gnd||{};return S.gnd[S.isl]=S.gnd[S.isl]||{}};
+const gTool=()=>typeof tool==='string'&&tool.startsWith('g:');
+function gndDraw(c){const g=gMap();for(const key in g){const im=GI[g[key]];if(!im||!im.complete||!im.naturalWidth)continue;const[x,y]=key.split(',').map(Number),p=iso(x+.5,y+.5);c.drawImage(im,p.x-TW/2-1,p.y-TH/2-.5,TW+2,TH+1)}}
+let gWarn=0;
+function paintAt(x,y){if(x<0||y<0||x>=N||y>=N)return;const tt=T[y*N+x];if(!(tt===2||tt===6)||!own(x,y))return;const g=gMap(),key=x+','+y,k=tool.slice(2);
+  if(k==='erase'){if(!g[key])return;S.coins+=Math.floor(GND[g[key]].c/2);delete g[key]}
+  else{if(g[key]===k)return;const c=GND[k].c;if(S.coins<c){if(Date.now()-gWarn>2000){gWarn=Date.now();toast('No tienes monedas suficientes')}return}S.coins-=c;g[key]=k;S.gndN=(S.gndN||0)+1}
+  hud();clearTimeout(paintAt.t);paintAt.t=setTimeout(save,400)}
+function gndCards(){return `<button class="card gcard${tool==='g:erase'?' sel':''}" data-gnd="erase"><div class="gimg" style="background:#fff3d6;display:grid;place-items:center;font-size:40px">🧽</div><b>Goma</b><div class="p">Devuelve el césped y la mitad del precio</div><span class="buy">${tool==='g:erase'?'Elegida':'Elegir'}</span></button>`+
+  Object.entries(GND).map(([k,v])=>`<button class="card gcard${tool==='g:'+k?' sel':''}${S.coins<v.c?' off':''}" data-gnd="${k}"><img class="gimg" src="ui/gndi_${k}.webp" alt=""><b>${v.n}</b><div class="p"><span class="coin"></span>${v.c} por casilla</div><span class="buy">${tool==='g:'+k?'Elegido':'Elegir'}</span></button>`).join('')}
+function gbarUI(){let b=$('gbar');if(!gTool()){if(b)b.remove();return}const k=tool.slice(2);if(!b){$('stage').insertAdjacentHTML('beforeend','<div class="gbar" id="gbar"></div>');b=$('gbar')}
+  b.innerHTML=`${k==='erase'?'<span style="font-size:26px">🧽</span>':`<img src="ui/gndi_${k}.webp" alt="">`}<span><b>${k==='erase'?'Goma':GND[k].n}</b><small>${k==='erase'?'Toca para borrar':`Toca o arrastra · ${GND[k].c} monedas por casilla`}</small></span><button class="b3 r" id="gChg">Cambiar</button><button class="b3 g" id="gEnd">Terminar</button>`;
+  $('gEnd').onclick=()=>{tool=null;gbarUI();buildShop();save()};$('gChg').onclick=()=>{tab='suelo';buildShop();shopOpen(true)}}
+setInterval(()=>{if(!gTool()&&$('gbar'))gbarUI()},500);
+const appeal=()=>S.b.reduce((a,b)=>a+(b.nb?0:IT[b.id].app+bu(b)*2),0)+Math.floor(Object.keys(gMap()).length/4);
 const count=id=>S.b.filter(b=>b.id===id).length;
 const has=c=>S.b.some(b=>IT[b.id].c===c&&IT[b.id].inc);
 const need=l=>Math.round(50*Math.pow(l,2.2)/10)*10;
@@ -1358,7 +1379,7 @@ function night(){const ph=(time%240)/240;return Math.max(0,(-Math.cos(ph*6.283)-
 function render(){const c=cx,nt=night();L=[];c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   const wt=()=>c.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(W/2+cam.x-ctr.x*cam.z),dpr*(H/2+cam.y-ctr.y*cam.z));wt();
   c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=2;c.lineCap='round';for(let k=0;k<50;k++){const wx=Math.sin(k*91.3)*820+ctr.x,wy=Math.cos(k*37.7)*440+ctr.y+Math.sin(time*.8+k)*4;c.beginPath();c.moveTo(wx-10,wy);c.quadraticCurveTo(wx,wy-4,wx+10,wy);c.stroke()}
-  if(ISIMG){const k=ISLAND.k;c.drawImage(ISIMG,ctr.x-ISLAND.cx*k,ctr.y-ISLAND.cy*k,ISLAND.w*k,ISLAND.h*k);volFX(c)}
+  if(ISIMG){const k=ISLAND.k;c.drawImage(ISIMG,ctr.x-ISLAND.cx*k,ctr.y-ISLAND.cy*k,ISLAND.w*k,ISLAND.h*k);volFX(c);gndDraw(c)}
   if(!ISIMG){c.setTransform(dpr,0,0,dpr,0,0);c.textAlign='center';c.font='26px "Lilita One",sans-serif';c.lineWidth=6;c.strokeStyle='#3b200d';c.fillStyle='#fff4dc';const tx='Cargando la isla'+'.'.repeat(1+((performance.now()/400)|0)%3);c.strokeText(tx,W/2,H/2);c.fillText(tx,W/2,H/2);return}
   const tiles=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(T[y*N+x])tiles.push([x,y]);
   if(tool&&tool!=='none'){c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;for(const[x,y]of tiles){if(!(IT[tool]?tileOK(tool,x,y):own(x,y))||T[y*N+x]===3||OCC.has(x+','+y))continue;const p=iso(x+.5,y+.5);rdia(c,p.x,p.y,TW/2-2,TH/2-1,5);if(IT[tool]&&IT[tool].zone){c.fillStyle=IT[tool].zone==='water'?'rgba(255,255,255,.28)':'rgba(110,220,80,.32)';c.fill();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5}c.stroke()}}
@@ -1403,7 +1424,7 @@ function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;update(dt);render();
 
 // interacción
 function collect(bb){if(ripe(bb)){harvest(bb);return true}const amt=Math.floor(bb.s);if(amt<1)return false;bb.s-=amt;S.coins+=amt;S.col+=amt;icAdd('col',amt);gain(Math.ceil(amt/3));const p=center(bb);FX.push({x:p.x,y:p.y-hgt(bb)-10,t:0,txt:'+'+amt,col:'#ffc83d'});save();hud();return true}
-function click(sx,sy){const w=toWorld(sx,sy),t=toTile(w);
+function click(sx,sy){const w=toWorld(sx,sy),t=toTile(w);if(gTool()){paintAt(t.x,t.y);return}
   
   if(tool==='move'){if(!moving){const bb=OCC.get(t.x+','+t.y);if(bb){moving=bb;toast('Elige dónde colocarlo')}}else{if(canPlace(moving.id,t.x,t.y,moving)){moving.x=t.x;moving.y=t.y;reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});save();moving=null;tool=null;buildShop()}else toast('No cabe ahí · Esc para cancelar')}return}
   if(tool&&IT[tool]){if(canPlace(tool,t.x,t.y)){const it=IT[tool],pc=costN(tool);S.coins-=pc;S.bltN=(S.bltN||0)+1;{const bt=bTime(tool);S.b.push({id:tool,x:t.x,y:t.y,s:0,nb:1,nu:0,uT:bt*1000,ut:Date.now()+bt*1000})}reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});gain(Math.ceil(pc/10));const p=center(S.b[S.b.length-1]);FX.push({x:p.x,y:p.y-20,t:0,txt:'-'+pc,col:'#fff'});tool=null;save();hud();buildShop()}
@@ -1435,7 +1456,7 @@ let down=null;
 cv.addEventListener('pointerdown',e=>{closeCtx();down={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,drag:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();hover=toTile(toWorld(e.clientX-r.left,e.clientY-r.top));
   if(!down&&e.pointerType==='mouse'){const w=toWorld(e.clientX-r.left,e.clientY-r.top),t=hover;hovB=null;hovG=null;try{let bg=null,bd=20;for(const g of G){const p=iso(g.x,g.y),d=Math.min(Math.hypot(w.x-p.x,w.y-(p.y-16)),Math.hypot(w.x-p.x,w.y-(p.y-36)));if(d<bd){bd=d;bg=g}}hovG=bg;if(!hovG)hovB=hitB(w)||(t&&OCC.get(t.x+','+t.y))||null}catch(_){}cv.classList.toggle('hand',!!(hovB||hovG||(t&&hasTrash(t.x,t.y))))}
-  if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.drag=true;if(down.drag){cam.x=down.cx+dx;cam.y=down.cy+dy}}});
+  if(down&&gTool()&&hover){paintAt(hover.x,hover.y);down.drag=true}else if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>6)down.drag=true;if(down.drag){cam.x=down.cx+dx;cam.y=down.cy+dy}}});
 cv.addEventListener('pointerup',e=>{const r=cv.getBoundingClientRect();if(down&&!down.drag){hover=toTile(toWorld(e.clientX-r.left,e.clientY-r.top));click(e.clientX-r.left,e.clientY-r.top)}down=null});
 cv.addEventListener('pointerleave',()=>{if(!down)hover=null;hovB=null;hovG=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)},{passive:false});
@@ -1446,23 +1467,24 @@ cv.addEventListener('pointerdown',e=>{PTS.set(e.pointerId,{x:e.clientX,y:e.clien
 cv.addEventListener('pointermove',e=>{if(!PTS.has(e.pointerId))return;PTS.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pinch&&PTS.size>=2){cam.z=Math.max(.4,Math.min(2.4,pinch.z0*pdist()/pinch.d0));placeCtx()}});
 ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{PTS.delete(e.pointerId);if(PTS.size<2)pinch=null}));
 $('zin').onclick=()=>zoom(1.2);$('zout').onclick=()=>zoom(1/1.2);
-addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeCtx();shopOpen(false);tool=null;moving=null;buildShop()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeCtx();shopOpen(false);tool=null;moving=null;buildShop();gbarUI()}});
 
 function hud(){if($('islCnt'))$('islCnt').textContent=`${S.owned.length}/${islTotal()}`;$('islNameT').textContent=islNm();{const av=AVS.includes(S.av)?S.av:'tiki';if($('ava').dataset.av!==av){$('ava').dataset.av=av;$('ava').style.backgroundImage=`url(ui/n_avatar_f.webp),url(ui/av_${av}.webp),linear-gradient(#fbeccb,#f1d9a6)`}}$('coins').textContent=S.coins.toLocaleString('es-ES');$('shells').textContent=S.shells;$('lvl').textContent=S.lvl;$('xpbar').style.width=Math.min(100,S.xp/need(S.lvl)*100)+'%';$('xpt').textContent=S.xp+'/'+need(S.lvl);
   const h=happyAvg();$('guests').textContent=G.length+'/'+capacity();$('happy').textContent=Math.round(h)+'%';$('face').style.background=h>=70?'#4cd964':h>=40?'#ffcc00':'#ff3b30';$('appeal').textContent=appeal();$('trashN').textContent=S.trash.length;$('fruitN').textContent=S.fruit;$('bkN').textContent=S.bk||0;$('diaN').textContent=S.dia||0;$('fruitStat').classList.toggle('warn',S.fruit<=0&&count('juice')>0);$('trashStat').style.background=S.trash.length>=5?'rgba(255,59,48,.55)':'';
   $('clock').textContent=(night()>.3?'Noche':'Día')+(pineT>0?` · Piña x2 ${Math.ceil(pineT)} s`:'');
   const wc={};G.forEach(g=>wc[g.want]=(wc[g.want]||0)+1);$('wants').innerHTML='Lo que buscan tus turistas'+WANTS.map(k=>`<div><i style="background:${CAT[k][1]}"></i>${CAT[k][0]}<em>${wc[k]||0}${has(k)?'':' · falta'}</em></div>`).join('');
   document.querySelectorAll('.card[data-id]').forEach(el=>el.classList.toggle('off',S.coins<IT[el.dataset.id].cost))}
-const TABS=[['edif','Atracciones'],['aloj','Alojamiento'],['deco','Decoración'],['playa','Playa']];
+const TABS=[['edif','Atracciones'],['aloj','Alojamiento'],['deco','Decoración'],['playa','Playa'],['suelo','Suelo']];
 function buildShop(){if(tab==='playa'&&!ISLAND.sandBuild)tab='edif';if(isFeria()&&tab==='aloj')tab='edif';const mt=new Set(misIds().map(id=>{const it=IT[id];return it.zone?'playa':it.c==='aloj'?'aloj':it.c==='deco'?'deco':'edif'}));$('tabs').innerHTML=TABS.filter(([k])=>(k!=='playa'||ISLAND.sandBuild)&&!(isFeria()&&k==='aloj')).map(([k,n])=>`<button class="tab${tab===k?' sel':''}" data-k="${k}">${n}${mt.has(k)?'<img class="misx t" src="ui/i_excl.webp" alt="">':''}</button>`).join('');$('shopBtn').classList.toggle('hasmis',misIds().length>0);
   $('tabs').querySelectorAll('.tab').forEach(el=>el.onclick=()=>{tab=el.dataset.k;buildShop()});
   const e=EXP[S.ring];
   let h='';
-  h+=Object.keys(IT).sort((x,y)=>misIds().includes(y)-misIds().includes(x)).filter(id=>{const c=IT[id].c;if(IT[id].fo&&!isFeria())return false;if(isFeria()&&tab==='edif')return c==='comida'||c==='feria';if(isFeria()&&c==='aloj')return false;if(tab==='playa')return !!IT[id].zone;if(IT[id].zone)return false;return tab==='aloj'?c==='aloj':tab==='deco'?c==='deco':c!=='aloj'&&c!=='deco'}).map(id=>{const it=IT[id];return `<button class="card${tool===id?' sel':''}${S.coins<costN(id)?' off':''}" data-id="${id}">${misIds().includes(id)?'<img class="misx" src="ui/i_excl.webp" alt="Misión" title="¡Lo pide tu misión!">':''}<div class="n">${it.n}</div><canvas width="152" height="128"></canvas>${(n=>`<span class="own${n?'':' zero'}" title="Los que tienes en esta isla">Tienes ${n}</span>`)(count(id))}<span class="chip" style="background:${CAT[it.c][1]}">${CAT[it.c][0]}</span><div><div class="p"><span class="coin"></span>${costN(id).toLocaleString('es-ES')}${costN(id)>it.cost?' <small style="color:#b8352b" title="Cada copia del mismo edificio cuesta un 20 % más">▲</small>':''}</div><div class="d">${DESC[id]}</div></div><span class="buy">${tool===id?'Elegido':'Comprar'}</span>${S.lvl<it.lvl?`<div class="lock">Nivel ${it.lvl}</div>`:''}</button>`}).join('');
+  if(tab==='suelo')h+=gndCards();else h+=Object.keys(IT).sort((x,y)=>misIds().includes(y)-misIds().includes(x)).filter(id=>{const c=IT[id].c;if(IT[id].fo&&!isFeria())return false;if(isFeria()&&tab==='edif')return c==='comida'||c==='feria';if(isFeria()&&c==='aloj')return false;if(tab==='playa')return !!IT[id].zone;if(IT[id].zone)return false;return tab==='aloj'?c==='aloj':tab==='deco'?c==='deco':c!=='aloj'&&c!=='deco'}).map(id=>{const it=IT[id];return `<button class="card${tool===id?' sel':''}${S.coins<costN(id)?' off':''}" data-id="${id}">${misIds().includes(id)?'<img class="misx" src="ui/i_excl.webp" alt="Misión" title="¡Lo pide tu misión!">':''}<div class="n">${it.n}</div><canvas width="152" height="128"></canvas>${(n=>`<span class="own${n?'':' zero'}" title="Los que tienes en esta isla">Tienes ${n}</span>`)(count(id))}<span class="chip" style="background:${CAT[it.c][1]}">${CAT[it.c][0]}</span><div><div class="p"><span class="coin"></span>${costN(id).toLocaleString('es-ES')}${costN(id)>it.cost?' <small style="color:#b8352b" title="Cada copia del mismo edificio cuesta un 20 % más">▲</small>':''}</div><div class="d">${DESC[id]}</div></div><span class="buy">${tool===id?'Elegido':'Comprar'}</span>${S.lvl<it.lvl?`<div class="lock">Nivel ${it.lvl}</div>`:''}</button>`}).join('');
   const row=$('shop');row.innerHTML=h;
   row.querySelectorAll('.card[data-id]').forEach(el=>{const id=el.dataset.id,c=el.querySelector('canvas').getContext('2d'),big=IT[id].sz>1||IT[id].h>70;c.scale(2,2);c.translate(38,big?46:56);if(big)c.scale(.55,.55);if(sprOf(id,0)){const im=sprOf(id,0),w=SPRDEF[id][0],h=w*im.height/im.width,f=Math.min(70/w,60/h);c.setTransform(2,0,0,2,0,0);c.translate(38,62);c.scale(f,f);drawSpr(c,id,0,0,-TH/2*IT[id].sz-4,0)}else if(D[id])D[id](c,0,0,0,0);
     el.onclick=()=>{if(S.lvl<IT[id].lvl){toast(`Se desbloquea en el nivel ${IT[id].lvl}`);return}tool=tool===id?null:id;moving=null;buildShop();if(tool)shopOpen(false)}});
   row.querySelectorAll('[data-of]').forEach(el=>el.onclick=()=>{charm(CHARMS.find(k=>k.id===el.dataset.of));buildShop()});
+  row.querySelectorAll('[data-gnd]').forEach(el=>el.onclick=()=>{tool='g:'+el.dataset.gnd;moving=null;shopOpen(false);gbarUI();toast('Toca o arrastra sobre el césped para pintar')});
   row.classList.toggle('volrow',tab==='amul');
   row.querySelectorAll('.tool').forEach(el=>el.onclick=()=>{const t=el.dataset.t;if(t==='expand'){showExpand();return}if(t==='carve'){shopOpen(false);showCarve();return}tool=t==='none'?null:(tool===t?null:t);moving=null;buildShop();if(tool)shopOpen(false)})}
 function showAvatars(){modal(`<h2>Elige tu avatar</h2><div class="avg">${AVS.map(k=>`<button class="avc${(S.av||'tiki')===k?' cur':''}" data-av="${k}"><img src="ui/av_${k}.webp" alt=""><span>${AVN[k]}</span></button>`).join('')}</div>`);$('parch').style.width='min(720px,100%)';
