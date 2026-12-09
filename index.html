@@ -1498,9 +1498,10 @@ const STORY={
   {w:'lani',e:'b',bg:'st_letter',x:'«Sabía que lo conseguirías. Ahora el resort es tuyo de verdad. Guárdame una hamaca, ¡que voy de visita!»'},
   {w:'horm',e:'b',bg:'st_cement',x:'Bueno… ¿y si en vez de rascacielos monto… un chiringuito? ¿Me dejaríais? Ejem.'},
   {w:'koa',e:'b',bg:'',x:'¡Cruac! ¡Hasta Don Hormigón se ha vuelto turista! ¡Fiesta en todas las islas!'}]}};
+const STBG={st_letter:'radial-gradient(circle at 50% 30%,#ffe7b8,#c98a4b 70%,#7a4a20)',st_arrive:'linear-gradient(#3a4a6a,#5b7aa0 55%,#2f7fa8)',st_cement:'linear-gradient(#9fd8f5,#e6f6ff 60%,#f2d49b)',st_volcano:'radial-gradient(circle at 50% 20%,#5a3a8a,#1c1f4a 60%,#0d1030)'};
 function playStory(key,done){const ch=STORY[key];if(!ch)return done&&done();let i=0,typing=null;
   const show=()=>{const sc=ch.sc[i],c=CHR[sc.w],right=sc.w==='horm'||sc.w==='nalu';
-    modal(`<h2>${ch.t}</h2><div class="story" id="stS" style="${sc.bg?`--bg:url(ui/${sc.bg}.webp),linear-gradient(#7fd3f5,#2fb3d6 55%,#f2d49b 56%)`:''}">
+    modal(`<h2>${ch.t}</h2><div class="story" id="stS" style="${sc.bg?`background:url(ui/${sc.bg}.webp) center 10%/92% auto no-repeat,${STBG[sc.bg]||''}`:''}">
       ${sc.w==='narr'?'':`<img class="por${right?' r':''}" src="ui/ch_${sc.w}_${sc.e||'a'}.webp" alt="" onerror="this.outerHTML='<span class=&quot;pem${right?' r':''}&quot; style=&quot;${right?'left:auto;right:6%':''}&quot;>${c.em}</span>'">`}
       <div class="sbox" style="--nc:${c.c}">${c.n?`<b>${c.n}</b>`:''}<p id="stT"></p><span class="nx" id="stN" hidden>Toca para seguir ▶</span></div></div>
       <div class="stbtns"><button class="b3 r" id="stSkip" style="font-size:14px;min-height:34px">Saltar historia</button><small style="align-self:center;font-weight:800;color:#8a5a2b">${i+1} / ${ch.sc.length}</small><button class="b3 g" id="stNext" style="font-size:15px;min-height:34px">${i===ch.sc.length-1?'¡Vamos!':'Siguiente'}</button></div>`);
