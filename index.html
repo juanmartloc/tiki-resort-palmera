@@ -58,7 +58,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <button class="sq" id="misBtn" title="Misiones" aria-label="Misiones"><span class="nb" id="misDot" hidden>!</span></button>
   <button class="sq lbl" id="carveBtn" title="Taller tiki: talla y gana conchas" aria-label="Taller tiki"><span id="carveL">Taller</span></button>
   <button class="sq lbl" id="strkBtn" title="Premio diario" aria-label="Premio diario"><span id="strkL">Racha</span><b class="nb" id="strkDot" hidden>!</b></button>
-  <button class="sq lbl" id="whlBtn" title="Ruleta de la suerte" aria-label="Ruleta de la suerte"><span id="whlL">Ruleta</span><b class="nb" id="whlDot" hidden>!</b></button>
+  <button class="sq lbl" id="whlBtn" title="Ruleta de la suerte" aria-label="Ruleta de la suerte"><span id="whlL">Ruleta</span><b class="nb" id="whlDot" hidden>!</b><b class="whlcnt" id="whlCnt" hidden></b></button>
 </header>
 
 <style>
@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="wants" id="wants"></div>
   <div class="mapbtns"><button class="hb" id="zin" aria-label="Acercar" title="Acercar">+</button><button class="hb" id="zout" aria-label="Alejar" title="Alejar">−</button><button class="hb wkb" id="gardBtn" title="Jardinero: recoge la fruta por ti" aria-label="Jardinero"><i></i><span>Jardinero</span></button><button class="hb wkb" id="trashBtn" title="Barrendero: recoge la basura por ti" aria-label="Barrendero"><i></i><span>Barrendero</span></button><button class="hb" id="musBtn" aria-label="Música" title="Música" aria-expanded="false"></button><div class="volpop" id="volPop"><b>Música</b><input type="range" id="volR" min="0" max="100" step="1" aria-label="Volumen de la música"><span id="volT">35%</span></div></div>
   <div class="corner bc"><button class="islbtn" id="islBtn" aria-label="Mis islas"><img src="ui/n_islands.webp" alt=""><span>Mis islas <b id="islCnt"></b></span></button></div>
-  <div class="corner bl"><button class="sq lbl big" id="shopBtn" aria-label="Tienda"><span>Tienda</span></button><button class="sq lbl" id="giftBtn" aria-label="Regalos"><span>Regalos</span></button><button class="sq lbl" id="volBtn" aria-label="Volcán"><span>Volcán</span></button></div>
+  <div class="corner bl"><button class="sq lbl big" id="shopBtn" aria-label="Tienda"><span>Tienda</span></button><button class="sq lbl" id="giftBtn" aria-label="Regalos"><span>Regalos</span></button><button class="sq lbl" id="volBtn" aria-label="Volcán"><span>Volcán</span></button><button class="sq lbl" id="fishBtn" aria-label="Pescar"><span id="fishL">Pescar</span><b class="nb" id="fishDot" hidden></b></button></div>
   <div class="corner br"><button class="sq lbl" id="helpBtn" title="Ayuda" aria-label="Ayuda"><span>Ayuda</span></button><button class="sq lbl big" id="friendsBtn"><span>Entrar</span></button></div>
   <div class="toasts" id="toasts"></div>
   <div class="ctx" id="ctx"></div>
@@ -474,12 +474,44 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .vbk{display:flex;align-items:center;gap:12px;background:#fff3c4;border:2px solid #e2b64e;border-radius:14px;padding:8px 14px}.vbk img{width:52px}.vbk b{display:block;font:400 18px "Lilita One";color:#7a3b1c}.vbk small{font-weight:700;color:#8a5a2b;font-size:13px}
 @media(max-width:600px){.vgrid{grid-template-columns:1fr 1fr;gap:8px}.vic{width:60px;height:60px;font-size:38px}.vic img{max-width:60px;max-height:60px}.vcard b{font-size:15px}.vhead b{font-size:20px}}
 #whlBtn{position:absolute;right:8px;top:256px;width:70px;height:70px;background:url(ui/en_wheel.webp) center/contain no-repeat;border:0;box-shadow:none}
-#whlBtn span{font-size:13px;bottom:-12px}#whlBtn.ready{animation:bob 1.4s ease-in-out infinite}#whlBtn .nb{position:absolute;right:6px;top:2px}
+#whlBtn span{font-size:13px;bottom:-12px}#whlBtn .whlcnt{position:absolute;left:50%;top:-10px;transform:translateX(-50%);background:#4a2810;color:#fff;font:400 13px "Lilita One";padding:1px 7px;border-radius:9px;border:2px solid #ffd23f;white-space:nowrap;box-shadow:0 2px 3px rgba(0,0,0,.3)}#whlBtn.ready{animation:bob 1.4s ease-in-out infinite}#whlBtn .nb{position:absolute;right:6px;top:2px}
 .whl{position:relative;width:min(330px,80vw);aspect-ratio:1;margin:0 auto 8px}
 .whl canvas{width:100%;height:100%;display:block;transform:rotate(var(--r,0deg));transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
 .whl .ptr{position:absolute;left:50%;top:-10px;width:34px;height:40px;transform:translateX(-50%);background:linear-gradient(#ff5a4a,#c8281c);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));z-index:2}
 .whl .hub{position:absolute;left:50%;top:50%;width:18%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe88a,#e0a800);border:4px solid #7a3b1c;box-shadow:0 2px 4px rgba(0,0,0,.35)}
 .wres{min-height:1.6em;font:400 20px "Lilita One";color:#7a3b1c;text-align:center;margin:0 0 8px}
+#fishBtn{background:url(ui/fs_bucket.webp) center/contain no-repeat!important}
+#fishBtn.noimg::before{content:"🎣";position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
+#fishBtn .nb{position:absolute;right:2px;top:0;min-width:20px;height:20px;border-radius:10px;background:#2b9fd0;color:#fff;font:400 13px "Lilita One";display:grid;place-items:center;border:2px solid #fff}
+.fscene{position:relative;height:300px;border-radius:14px;overflow:hidden;border:3px solid #7a3b1c;background:url(ui/fs_bg.webp) center/cover,linear-gradient(#8fd8ff 0 38%,#2fb3d6 38%,#1477a8);user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.fscene .bob{position:absolute;left:55%;top:58%;width:30px;height:52px;transform:translate(-50%,-50%);transition:left .6s ease-out,top .6s ease-out;display:grid;place-items:center;font-size:28px}
+.fscene .bob img{width:100%}
+.fscene .bob.float{animation:fbob 1.6s ease-in-out infinite}.fscene .bob.bite{animation:fbite .18s ease-in-out infinite}
+@keyframes fbob{0%,100%{margin-top:0}50%{margin-top:5px}}@keyframes fbite{0%,100%{margin-top:8px}50%{margin-top:16px}}
+.fscene .ex{position:absolute;transform:translate(-50%,-150%);font:400 34px "Lilita One";color:#fff;text-shadow:0 2px 0 #c8281c,0 0 6px #c8281c;animation:bob .4s infinite}
+.fscene .ripple{position:absolute;width:60px;height:20px;border:2px solid rgba(255,255,255,.8);border-radius:50%;transform:translate(-50%,-50%);animation:rip 1.2s ease-out infinite}
+@keyframes rip{0%{width:20px;height:7px;opacity:1}100%{width:90px;height:30px;opacity:0}}
+.frod{position:absolute;left:-6px;bottom:-8px;width:150px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.fmsg{position:absolute;left:0;right:0;top:12px;text-align:center;font:400 22px "Lilita One";color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+.freel{position:absolute;left:6%;right:6%;bottom:16px}
+.ftrack{position:relative;height:34px;border-radius:17px;background:rgba(10,40,70,.65);border:3px solid #fff3d6;overflow:hidden}
+.fzone{position:absolute;top:0;bottom:0;border-radius:14px;background:linear-gradient(#a6ec6a,#4caf2a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.fhook{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;border-radius:4px;background:#ffd23f;border:2px solid #5a2e10}
+.fprog{margin-top:8px;height:12px;border-radius:6px;background:rgba(10,40,70,.65);border:2px solid #fff3d6;overflow:hidden}.fprog i{display:block;height:100%;width:30%;background:linear-gradient(90deg,#ffd23f,#ff8a3d);transition:width .1s linear}
+.fhint{color:#fff;font-weight:800;font-size:13px;text-align:center;margin-top:4px;text-shadow:0 1px 2px #000}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-weight:800;color:#7a3b1c}
+.fbait{display:flex;align-items:center;gap:6px}.fbait i{font-style:normal}
+.fcard{display:grid;justify-items:center;gap:4px;padding:14px;border-radius:16px;border:5px solid var(--fc);background:radial-gradient(circle,#fff 0 30%,var(--fb));box-shadow:0 0 0 3px #fff inset,0 4px 0 rgba(0,0,0,.2);margin:0 auto 10px;width:min(320px,100%)}
+.fframe{width:170px;height:170px;background:center/contain no-repeat;display:grid;place-items:center}.fcard .fimg{width:118px;height:100px;display:grid;place-items:center;font-size:70px}.fcard .fimg img{max-width:118px;max-height:100px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.fcard b{font:400 24px "Lilita One";color:#3a1c08}.ftier{font:400 16px "Lilita One";color:#fff;padding:2px 14px;border-radius:999px;background:var(--fc)}
+.ft5{--fc:linear-gradient(90deg,#ff5a5f,#ffb13b,#ffe34a,#5fd36e,#3fb8e6,#8b6bff);background:radial-gradient(circle,#fff 0 30%,#ffe9fb)!important;border-image:linear-gradient(90deg,#ff5a5f,#ffb13b,#ffe34a,#5fd36e,#3fb8e6,#8b6bff) 1;animation:rainbowG 2s linear infinite}
+.ft5 .ftier{background:linear-gradient(90deg,#ff5a5f,#ffb13b,#ffe34a,#5fd36e,#3fb8e6,#8b6bff)}
+@keyframes rainbowG{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(360deg)}}
+.aqgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:56vh;overflow:auto;padding:2px}
+.aqrow{display:contents}.aqh{grid-column:1/-1;font:400 16px "Lilita One";color:#7a3b1c;margin:6px 0 0;display:flex;justify-content:space-between}
+.aq{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:3px solid var(--fc);background:#fffaf0;font-weight:800;font-size:12px;color:#5a3a1a;position:relative}
+.aq .fimg{width:70px;height:50px;display:grid;place-items:center;font-size:38px}.aq .fimg img{max-width:70px;max-height:50px}
+.aq.unk .fimg{filter:brightness(0) opacity(.35)}.aq.unk b{color:#a08a6a}.aq em{position:absolute;right:6px;top:4px;font-style:normal;font:400 13px "Lilita One";color:#fff;background:#3f9a1c;border-radius:9px;padding:0 6px}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1412,6 +1444,68 @@ function vipTick(dt){if(G.some(g=>g.vip)||document.hidden)return;vipT-=dt;if(vip
 function vipTip(g){const k=1+(S.lvl||1)*.15,c=Math.round((120+Math.random()*120)*k),sh=Math.random()<.35?3:1;S.coins+=c;S.shells+=sh;S.vipN=(S.vipN||0)+1;g.vip=0;g.max=0;pickTarget(g);
   const p=iso(g.x,g.y);FX.push({x:p.x,y:p.y-70,t:0,txt:'+'+c,col:'#ffc83d'});FX.push({x:p.x+30,y:p.y-52,t:0,txt:'+'+sh+' 🐚',col:'#ffd6e0'});gain(10);save();hud();toast(`¡Propina VIP! ${c} monedas y ${sh} ${sh>1?'conchas':'concha'}`)}
 
+// ---- minijuego de pesca ----
+const FT=[null,{n:'Común',c:'#a0785a',b:'#f3e2c6',p:60,zone:.36,spd:.35},{n:'Inusual',c:'#4caf2a',b:'#dff5c8',p:25,zone:.29,spd:.5},{n:'Raro',c:'#2b8fd8',b:'#d4ecff',p:10,zone:.23,spd:.68},{n:'Legendario',c:'#e0a800',b:'#fff1b8',p:4,zone:.18,spd:.85},{n:'Mítico arcoíris',c:'#c34bd6',b:'#ffe9fb',p:1,zone:.14,spd:1.05}];
+const FISH=[
+ {id:'sardine',n:'Sardina',t:1,em:'🐟',c:20},{id:'clown',n:'Pez payaso',t:1,em:'🐠',c:25},{id:'puffer',n:'Pez globo',t:1,em:'🐡',c:30},
+ {id:'parrot',n:'Pez loro',t:2,em:'🐠',c:60},{id:'butterfly',n:'Pez mariposa',t:2,em:'🐟',c:70},{id:'squid',n:'Calamar',t:2,em:'🦑',c:80},
+ {id:'sword',n:'Pez espada',t:3,em:'🐟',c:180},{id:'octopus',n:'Pulpo morado',t:3,em:'🐙',c:200},{id:'manta',n:'Raya manta',t:3,em:'🐟',c:220},
+ {id:'hammer',n:'Tiburón martillo dorado',t:4,em:'🦈',c:600,sh:5},{id:'lava',n:'Pez de lava',t:4,em:'🔥',c:650,sh:5},{id:'turtle',n:'Tortuga de jade',t:4,em:'🐢',c:700,sh:6},
+ {id:'rainbow',n:'Pez arcoíris',t:5,em:'🌈',c:1500,dia:2},{id:'whale',n:'Ballena de cristal',t:5,em:'🐋',c:1800,dia:2},{id:'dragon',n:'Dragón marino',t:5,em:'🐉',c:2000,dia:3}];
+const BAIT_MAX=5,BAIT_MS=10*60e3;
+function fsS(){if(!S.fs)S.fs={bait:BAIT_MAX,bt:Date.now(),inv:{},seen:{},tr:{}};const f=S.fs;if(f.bait<BAIT_MAX){const n=Math.floor((Date.now()-f.bt)/BAIT_MS);if(n>0){f.bait=Math.min(BAIT_MAX,f.bait+n);f.bt+=n*BAIT_MS}}else f.bt=Date.now();return f}
+const fImg=(f,big)=>`<span class="fimg"><img src="ui/fish_${f.id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${f.em}'))"></span>`;
+function fishUI(){const f=fsS();$('fishDot').hidden=!f.bait;$('fishDot').textContent=f.bait;$('fishL').textContent=f.bait?'Pescar':fmtT(BAIT_MS-(Date.now()-f.bt))}
+function rollFish(){const k=(S.charmLuck||0);let r=Math.random()*100,t=1;for(t=5;t>=1;t--){const acc=FT.slice(t).reduce((a,b)=>a+b.p,0);if(r<acc&&t>1)break}
+  let tot=0,tier=1;const roll=Math.random()*100;for(let i=5;i>=1;i--){tot+=FT[i].p;if(roll<tot){tier=i;break}}const pool=FISH.filter(x=>x.t===tier);return pool[(Math.random()*pool.length)|0]}
+let FST=null;
+function showFish(){const f=fsS();if(FST&&FST.raf)cancelAnimationFrame(FST.raf);FST={st:'idle'};
+  modal(`<h2>Pesca en el muelle</h2><div class="fbar"><span class="fbait"><img src="ui/fs_worm.webp" alt="" style="height:30px">Cebos: <b id="fBait">${f.bait} / ${BAIT_MAX}</b> <small id="fNext" style="color:#8a5a2b">${f.bait<BAIT_MAX?'· +1 en '+fmtT(BAIT_MS-(Date.now()-f.bt)):''}</small></span><button class="b3 g" id="fAq" style="font-size:14px;min-height:34px;padding:2px 12px"><img src="ui/fs_aquarium.webp" alt="" style="height:24px;vertical-align:middle;margin-right:4px">Acuario</button></div>
+   <div class="fscene" id="fSc"><img class="frod" src="ui/fs_rod.webp" alt=""><div class="fmsg" id="fMsg">${f.bait?'Toca el agua para lanzar':'No te quedan cebos. Vuelve en un rato'}</div></div>
+   <div class="btns" style="margin-top:10px"><button class="b3 g" id="fGo" ${f.bait?'':'disabled'}>Lanzar</button></div>`);
+  $('parch').style.width='min(640px,100%)';$('fAq').onclick=showAquarium;
+  const sc=$('fSc');const act=e=>{if(e)e.preventDefault();fishAct('down')};
+  sc.addEventListener('pointerdown',act);sc.addEventListener('pointerup',()=>fishAct('up'));sc.addEventListener('pointerleave',()=>fishAct('up'));
+  $('fGo').addEventListener('pointerdown',e=>{e.preventDefault();fishAct('down')});$('fGo').addEventListener('pointerup',()=>fishAct('up'))}
+function fMsg(t){const m=$('fMsg');if(m)m.textContent=t}
+function fishAct(kind){const sc=$('fSc');if(!sc)return;const f=fsS();
+  if(kind==='up'){if(FST.st==='reel')FST.hold=false;return}
+  if(FST.st==='reel'){FST.hold=true;return}
+  if(FST.st==='idle'){if(!f.bait){toast('No te quedan cebos');return}f.bait--;if(f.bait===BAIT_MAX-1)f.bt=Date.now();save();fishUI();$('fBait').textContent=`${f.bait} / ${BAIT_MAX}`;
+    FST={st:'wait'};sc.insertAdjacentHTML('beforeend','<div class="ripple" style="left:55%;top:60%"></div><div class="bob float" id="fBob"><img src="ui/fs_bobber.webp" alt="" onerror="this.replaceWith(document.createTextNode(\'🔴\'))"></div>');
+    fMsg('Espera a que pique…');$('fGo').textContent='Esperando…';$('fGo').disabled=true;
+    FST.tm=setTimeout(()=>{if(!$('fSc'))return;FST.st='bite';FST.fish=rollFish();const b=$('fBob');b.className='bob bite';sc.insertAdjacentHTML('beforeend','<div class="ex" id="fEx" style="left:55%;top:58%">¡!</div>');fMsg('¡Ha picado! ¡Toca YA!');const g=$('fGo');g.textContent='¡Tirar!';g.disabled=false;
+      FST.tm=setTimeout(()=>{if(FST.st!=='bite')return;fishEnd(false,'Has tardado demasiado… se ha escapado')},FST.fish.t>=4?750:1000)},2000+Math.random()*4500);return}
+  if(FST.st==='wait'){clearTimeout(FST.tm);fishEnd(false,'¡Demasiado pronto! Has espantado al pez');return}
+  if(FST.st==='bite'){clearTimeout(FST.tm);startReel();return}}
+function startReel(){const sc=$('fSc'),T=FT[FST.fish.t];$('fEx')?.remove();FST.st='reel';FST.hold=true;FST.hook=.5;FST.v=0;FST.z=.5-T.zone/2;FST.zv=0;FST.prog=.3;FST.zt=0;
+  sc.insertAdjacentHTML('beforeend',`<div class="freel"><div class="ftrack"><div class="fzone" id="fZ" style="width:${T.zone*100}%"></div><div class="fhook" id="fH"></div></div><div class="fprog"><i id="fP"></i></div><div class="fhint">Mantén pulsado para subir el anzuelo y suéltalo para bajarlo. ¡Mantenlo en la zona verde!</div></div>`);
+  fMsg(FST.fish.t>=4?'¡Es enorme! ¡Aguanta!':'¡Recoge el sedal!');const g=$('fGo');g.textContent='Mantén pulsado';
+  let last=performance.now();const step=n=>{if(!$('fSc')||FST.st!=='reel')return;const dt=Math.min(.05,(n-last)/1000);last=n;
+    FST.v+=(FST.hold?1.9:-1.9)*dt;FST.v*=Math.pow(.25,dt);FST.hook=Math.max(0,Math.min(1,FST.hook+FST.v*dt));if(FST.hook<=0||FST.hook>=1)FST.v*=-.3;
+    FST.zt-=dt;if(FST.zt<=0){FST.zt=.4+Math.random()*(1.2-T.spd*.6);FST.zv=(Math.random()*2-1)*T.spd}FST.z=Math.max(0,Math.min(1-T.zone,FST.z+FST.zv*dt));if(FST.z<=0||FST.z>=1-T.zone)FST.zv*=-1;
+    const inZ=FST.hook>=FST.z&&FST.hook<=FST.z+T.zone;FST.prog+=dt*(inZ?.32-FST.fish.t*.025:-.22);
+    $('fZ').style.left=FST.z*100+'%';$('fH').style.left=FST.hook*100+'%';$('fP').style.width=Math.max(0,Math.min(1,FST.prog))*100+'%';$('fZ').style.opacity=inZ?1:.65;
+    if(FST.prog>=1){fishEnd(true);return}if(FST.prog<=0){fishEnd(false,'¡El pez ha roto el sedal y se ha escapado!');return}FST.raf=requestAnimationFrame(step)};FST.raf=requestAnimationFrame(step)}
+function fishEnd(ok,why){const f=fsS();FST.st='end';if(!ok){fMsg(why);const g=$('fGo');if(g){g.textContent='Lanzar otra vez';g.disabled=!f.bait}setTimeout(()=>{if($('fSc')&&FST.st==='end')resetScene()},1400);return}
+  const fi=FST.fish,T=FT[fi.t],nw=!f.seen[fi.id];f.seen[fi.id]=1;S.fishN=(S.fishN||0)+1;gain(3+fi.t*4);save();fishUI();
+  modal(`<h2>${nw?'¡Nuevo pez!':'¡Lo has pescado!'}</h2><div class="fcard ft${fi.t}" style="--fc:${T.c};--fb:${T.b}"><div class="fframe" style="background-image:url(ui/fs_f${fi.t}.webp)">${fImg(fi)}</div><b>${fi.n}</b><span class="ftier">${T.n}</span></div>
+   <p style="text-align:center;font-weight:800;margin:0 0 10px">Véndelo o guárdalo en tu acuario.</p>
+   <div class="btns"><button class="b3 g" id="fSell">Vender · ${fi.c}<span class="coin" style="display:inline-block;width:18px;height:18px;vertical-align:middle"></span>${fi.sh?` + ${fi.sh}<span class="shell" style="display:inline-block;width:18px;height:18px;vertical-align:middle"></span>`:''}${fi.dia?` + ${fi.dia}<span class="dia"></span>`:''}</button><button class="b3 r" id="fKeep">Al acuario</button></div>`);
+  $('parch').style.width='min(440px,100%)';
+  $('fSell').onclick=()=>{S.coins+=fi.c;S.shells+=fi.sh||0;S.dia=(S.dia||0)+(fi.dia||0);save();hud();toast(`Has vendido ${fi.n} por ${fi.c} monedas`);fishTierCheck();showFish()};
+  $('fKeep').onclick=()=>{f.inv[fi.id]=(f.inv[fi.id]||0)+1;save();toast(`${fi.n} nada ya en tu acuario`);fishTierCheck();showFish()}}
+function resetScene(){showFish()}
+const FTR=[null,{c:300},{c:800,sh:3},{c:2000,sh:8},{c:5000,dia:3},{c:10000,dia:10}];
+function fishTierCheck(){const f=fsS();for(let t=1;t<=5;t++){if(f.tr[t])continue;if(FISH.filter(x=>x.t===t).every(x=>f.seen[x.id])){f.tr[t]=1;const r=FTR[t];S.coins+=r.c;S.shells+=r.sh||0;S.dia=(S.dia||0)+(r.dia||0);save();hud();setTimeout(()=>toast(`🏆 ¡Colección ${FT[t].n} completa! +${r.c} monedas${r.sh?` +${r.sh} conchas`:''}${r.dia?` +${r.dia} diamantes`:''}`),400)}}}
+function showAquarium(){const f=fsS();let h='';for(let t=5;t>=1;t--){const T=FT[t],L=FISH.filter(x=>x.t===t),got=L.filter(x=>f.seen[x.id]).length;h+=`<div class="aqh"><span style="color:${T.c}">${T.n}</span><span>${got}/${L.length}${f.tr[t]?' ✔':''}</span></div>`;
+  h+=L.map(x=>{const n=f.inv[x.id]||0,k=f.seen[x.id];return `<div class="aq${k?'':' unk'}" style="--fc:${k?T.c:'#d9c7a5'}">${fImg(x)}<b>${k?x.n:'???'}</b>${n?`<em>×${n}</em>`:''}</div>`}).join('')}
+  const val=FISH.reduce((a,x)=>a+(f.inv[x.id]||0)*x.c,0);
+  modal(`<h2>Tu acuario</h2><div class="aqgrid">${h}</div><p style="font-weight:700;font-size:13px;color:#8a5a2b;text-align:center;margin:8px 0">Descubre los 3 peces de una categoría para ganar su premio.</p><div class="btns"><button class="b3 g" id="aqBack">Volver a pescar</button><button class="b3 r" id="aqSell" ${val?'':'disabled'}>Vender todos · ${val.toLocaleString('es-ES')}</button></div>`);
+  $('parch').style.width='min(520px,100%)';$('aqBack').onclick=showFish;
+  $('aqSell').onclick=()=>{let sh=0,dia=0;for(const x of FISH){const n=f.inv[x.id]||0;sh+=(x.sh||0)*n;dia+=(x.dia||0)*n}S.coins+=val;S.shells+=sh;S.dia=(S.dia||0)+dia;f.inv={};save();hud();toast(`Has vendido tu acuario por ${val.toLocaleString('es-ES')} monedas`);showAquarium()}}
+$('fishBtn').onclick=showFish;setTimeout(fishUI,0);setInterval(fishUI,20000);
+
 // ---- ruleta de la suerte ----
 const WHL=[{k:'c',v:100,w:22,col:'#ffd23f'},{k:'sh',v:2,w:16,col:'#ff9ebb'},{k:'f',v:10,w:16,col:'#ff8a3d'},{k:'c',v:300,w:14,col:'#5fc8ff'},{k:'bk',v:1,w:12,col:'#8fd65e'},{k:'sh',v:5,w:8,col:'#c77dff'},{k:'dia',v:1,w:4,col:'#3fb8e6'},{k:'big',v:1,w:8,col:'#ff5a5f'}];
 const WIC={c:'sprites/coin.webp',sh:'sprites/shell_0.webp',f:'sprites/fr_orange.webp',bk:'ui/jz_basket.webp',dia:'ui/dia.webp',big:'ui/en_chest_o.webp'};
@@ -1419,8 +1513,8 @@ const whlImgs={};for(const k in WIC){const i=new Image();i.src=WIC[k];whlImgs[k]
 const whlK=()=>1+Math.floor((S.lvl||1)/5)*.5;
 function whlVal(sg){const k=whlK();return sg.k==='c'?Math.round(sg.v*k):sg.k==='big'?Math.round(1000*k):sg.v}
 function whlTxt(sg){const v=whlVal(sg);return sg.k==='c'?`${v.toLocaleString('es-ES')} monedas`:sg.k==='sh'?`${v} conchas`:sg.k==='f'?`${v} de fruta`:sg.k==='bk'?'1 cesta de fruta':sg.k==='dia'?'1 diamante':`¡Premio gordo! ${v.toLocaleString('es-ES')} monedas + 3 conchas`}
-const whlCan=()=>(S.whl||-1)!==dayN();
-function whlUI(){const c=whlCan();$('whlL').textContent=c?'¡Gira!':'Ruleta';$('whlBtn').classList.toggle('ready',c);$('whlDot').hidden=!c}
+const WHL_CD=3600e3,whlLeft=()=>Math.max(0,(S.whl>1e9?S.whl:0)+WHL_CD-Date.now()),whlCan=()=>whlLeft()<=0;
+function whlUI(){const c=whlCan();$('whlL').textContent=c?'¡Gira!':'Ruleta';const wc=$('whlCnt');wc.hidden=c;if(!c)wc.textContent=fmtS(whlLeft());$('whlBtn').classList.toggle('ready',c);$('whlDot').hidden=!c}
 function drawWheel(cv){const c=cv.getContext('2d'),R=cv.width/2,n=WHL.length,a=Math.PI*2/n;c.clearRect(0,0,cv.width,cv.height);c.save();c.translate(R,R);
   c.beginPath();c.arc(0,0,R-2,0,7);c.fillStyle='#7a3b1c';c.fill();c.beginPath();c.arc(0,0,R-12,0,7);c.fillStyle='#e8a846';c.fill();
   for(let i=0;i<n;i++){const s0=-Math.PI/2-a/2+i*a;c.beginPath();c.moveTo(0,0);c.arc(0,0,R-18,s0,s0+a);c.closePath();c.fillStyle=WHL[i].col;c.fill();c.strokeStyle='#fff6dc';c.lineWidth=4;c.stroke();
@@ -1430,16 +1524,16 @@ function drawWheel(cv){const c=cv.getContext('2d'),R=cv.width/2,n=WHL.length,a=M
   for(let i=0;i<n*2;i++){const an=i*a/2;c.beginPath();c.arc(Math.cos(an)*(R-7),Math.sin(an)*(R-7),3.2,0,7);c.fillStyle=i%2?'#fff3b0':'#ffd23f';c.fill()}c.restore()}
 let whlRot=0,whlBusy=false;
 function showWheel(){const can=whlCan(),dc=(S.dia||0)>=1;
-  modal(`<h2>Ruleta de la suerte</h2><div class="whl"><div class="ptr"></div><canvas id="whlC" width="560" height="560" style="--r:${whlRot}deg"></canvas><div class="hub"></div></div><p class="wres" id="whlR">${can?'¡Tienes una tirada gratis hoy!':'Ya has usado tu tirada gratis de hoy.'}</p>
-   <div class="btns">${can?'<button class="b3 g" id="whlGo">¡Girar gratis!</button>':`<button class="b3 r" id="whlGo" ${dc?'':'disabled'}>Girar otra vez · 1 <span class="dia"></span></button>`}</div>${can?'':'<p style="font-weight:700;color:#8a5a2b;font-size:13px;text-align:center;margin:6px 0 0">Mañana tendrás otra tirada gratis.</p>'}`);
+  modal(`<h2>Ruleta de la suerte</h2><div class="whl"><div class="ptr"></div><canvas id="whlC" width="560" height="560" style="--r:${whlRot}deg"></canvas><div class="hub"></div></div><p class="wres" id="whlR">${can?'¡Tienes una tirada gratis!':'Próxima tirada gratis en <span id="whlT">'+fmtS(whlLeft())+'</span>'}</p>
+   <div class="btns">${can?'<button class="b3 g" id="whlGo">¡Girar gratis!</button>':`<button class="b3 r" id="whlGo" ${dc?'':'disabled'}>Girar otra vez · 1 <span class="dia"></span></button>`}</div>${can?'':'<p style="font-weight:700;color:#8a5a2b;font-size:13px;text-align:center;margin:6px 0 0">Tienes una tirada gratis cada hora.</p>'}`);
   $('parch').style.width='min(440px,100%)';const cv=$('whlC');drawWheel(cv);Object.values(whlImgs).forEach(i=>{if(!i.complete)i.onload=()=>drawWheel(cv)});
-  $('whlGo').onclick=()=>{if(whlBusy)return;const free=whlCan();if(!free){if((S.dia||0)<1)return;S.dia--}else S.whl=dayN();
+  $('whlGo').onclick=()=>{if(whlBusy)return;const free=whlCan();if(!free){if((S.dia||0)<1)return;S.dia--}else S.whl=Date.now();
     const tot=WHL.reduce((a,b)=>a+b.w,0);let r=Math.random()*tot,i=0;for(;i<WHL.length;i++){r-=WHL[i].w;if(r<0)break}i=Math.min(i,WHL.length-1);
     const seg=360/WHL.length,jit=(Math.random()-.5)*seg*.6,cur=((whlRot%360)+360)%360,target=360-i*seg+jit;whlRot+= (360*5)+((target-cur+360)%360);
     whlBusy=true;$('whlGo').disabled=true;cv.style.setProperty('--r',whlRot+'deg');save();hud();whlUI();
     setTimeout(()=>{whlBusy=false;const sg=WHL[i],v=whlVal(sg);if(sg.k==='c')S.coins+=v;else if(sg.k==='sh')S.shells+=v;else if(sg.k==='f')S.fruit=(S.fruit||0)+v;else if(sg.k==='bk')S.bk=(S.bk||0)+1;else if(sg.k==='dia')S.dia=(S.dia||0)+1;else{S.coins+=v;S.shells+=3}
       S.whlN=(S.whlN||0)+1;gain(5);save();hud();const e=$('whlR');if(e)e.innerHTML=`¡Has ganado ${whlTxt(sg)}!`;const g=$('whlGo');if(g){g.className='b3 r';g.innerHTML='Girar otra vez · 1 <span class="dia"></span>';g.disabled=(S.dia||0)<1}toast(`Ruleta: ${whlTxt(sg)}`)},4300)}}
-$('whlBtn').onclick=showWheel;setTimeout(whlUI,0);setInterval(whlUI,60000);
+$('whlBtn').onclick=showWheel;setTimeout(whlUI,0);setInterval(()=>{whlUI();const t=document.getElementById('whlT');if(t)t.textContent=fmtS(whlLeft())},1000);
 
 // ---- premio diario con racha ----
 const DREW=[{c:100},{c:200},{sh:2},{c:400},{f:10},{c:700},{c:1200,sh:8,dia:1,chest:1}];
