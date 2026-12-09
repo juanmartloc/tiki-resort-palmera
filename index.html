@@ -512,6 +512,7 @@ const hgt=b=>{const h=sprH(b.id,bu(b));return h?h-14:IT[b.id].h*SC[bu(b)]*PS};
 const bu=b=>b.u||0,bname=b=>{const n=UPN[b.id];return n?n[bu(b)]:IT[b.id].n};
 const incOf=b=>(IT[b.id].inc||0)*MUL[bu(b)]*(PERK.inc||1)*(b.id==='juice'?1+jzBonus():1),busy=b=>b.ut&&b.ut>Date.now();
 // almacén: cada atracción guarda hasta STORE visitas y, sin jugar, tarda FILL_S en llenarse
+const bTime=id=>{const it=IT[id];return Math.min(4*3600,Math.max(8,Math.round(it.cost*(it.inc||it.cap||['ftree','banana','banpalm','mango','coco'].includes(id)?0.6:0.2))))},upTime=c=>Math.min(6*3600,Math.max(60,Math.round(c*.4))),rushCost=b=>Math.max(1,Math.ceil((b.ut-Date.now())/600000)),fmtS=ms=>{const t=Math.max(0,Math.ceil(ms/1000));if(t<60)return t+' s';if(t<3600)return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');return Math.floor(t/3600)+' h '+String(Math.floor(t%3600/60)).padStart(2,'0')+' min'};
 const STORE=24,FILL_S=3*3600,capOf=b=>incOf(b)*STORE,isFull=b=>IT[b.id].inc&&b.s>=capOf(b)-.5;
 const JZ=[
  {id:'naranja',n:'Zumo de naranja',col:'#ff9f1c',fr:'orange',b:0,t:0,need:0,cost:{}},
@@ -557,8 +558,8 @@ function fixLayout(){let moved=0;for(const b of [...S.b]){const z=IT[b.id].sz;le
   if(ok)continue;let best=null,bd=1e9;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let f=true;for(let i=0;i<z&&f;i++)for(let j=0;j<z;j++){const o=OCC.get((x+i)+','+(y+j));if(!tileOK(b.id,x+i,y+j)||(o&&o!==b)){f=false;break}}if(f){const d=Math.hypot(x-b.x,y-b.y);if(d<bd){bd=d;best={x,y}}}}
   if(best){b.x=best.x;b.y=best.y}else{S.coins+=IT[b.id].cost;S.b.splice(S.b.indexOf(b),1)}reocc();moved++}return moved}
 fixLayout();
-const capacity=()=>Math.min(30,2+Math.round(S.b.reduce((a,b)=>a+(IT[b.id].cap||0)*CMUL[bu(b)],0)*.5));
-const appeal=()=>S.b.reduce((a,b)=>a+IT[b.id].app+bu(b)*2,0);
+const capacity=()=>Math.min(30,2+Math.round(S.b.reduce((a,b)=>a+(b.nb?0:(IT[b.id].cap||0)*CMUL[bu(b)]),0)*.5));
+const appeal=()=>S.b.reduce((a,b)=>a+(b.nb?0:IT[b.id].app+bu(b)*2),0);
 const count=id=>S.b.filter(b=>b.id===id).length;
 const has=c=>S.b.some(b=>IT[b.id].c===c&&IT[b.id].inc);
 const need=l=>40*l*l;
@@ -567,7 +568,7 @@ const happyAvg=()=>G.length?G.reduce((a,g)=>a+g.hp,0)/G.length:70;
 
 // ingresos mientras no estabas
 const TREES={ftree:{y:3,t:60,k:'orange',n:'naranjas'},banana:{y:3,t:70,k:'banana',n:'plátanos'},banpalm:{y:4,t:80,k:'banana',n:'plátanos'},mango:{y:4,t:90,k:'mango',n:'mangos'},coco:{y:2,t:60,k:'coco',n:'cocos'}};
-const ripe=b=>{const tr=TREES[b.id];return tr&&b.gr>=tr.t};
+const ripe=b=>{const tr=TREES[b.id];return tr&&!b.nb&&b.gr>=tr.t};
 {const el=Math.min(8*3600,(Date.now()-(S.ts||Date.now()))/1000);let got=0;for(const b of S.b)if(TREES[b.id])b.gr=Math.min(TREES[b.id].t,(b.gr||0)+el);
  let full=0;for(const b of S.b){const it=IT[b.id];if(!it.inc)continue;const cp=capOf(b),add=Math.min(cp-(b.s||0),cp*el/FILL_S);if(add>0){b.s=(b.s||0)+add;got+=add}if(b.s>=cp-.5)full++}
  if(got>=1)setTimeout(()=>toast(`Mientras no estabas, tus atracciones han generado ${Math.floor(got)} monedas`+(full?` · ${full} ${full>1?'están llenas':'está llena'}: ¡recoge para que sigan produciendo!`:'')),600);}
@@ -669,7 +670,7 @@ function closeCtx(){$('ctx').classList.remove('on');CTXB=null}
 function showCtx(bb){CTXB=bb;const it=IT[bb.id],u=bu(bb),up=!!UPN[bb.id],back=Math.floor(it.cost/2),bz=busy(bb);
   const ic=(c,t)=>`<i style="background:${c}">${t}</i>`;
   $('ctx').innerHTML=`<h3>${bname(bb)}<span class="lvl">${up?`Nivel ${u+1} de ${maxU(bb)}`:'Decoración'}${bz?' · en obras':''}</span></h3>
-   <button id="cUp" ${up&&(u<maxU(bb)-1||bz)?'':'disabled'}>${ic('#5fae2e','★')}${bz?'Ver obra':u>=maxU(bb)-1&&up?'Nivel máximo':up?'Mejorar':'No se mejora'}</button>
+   <button id="cUp" ${(up&&u<maxU(bb)-1)||bz?'':'disabled'}>${ic('#5fae2e','★')}${bz?'Ver obra':u>=maxU(bb)-1&&up?'Nivel máximo':up?'Mejorar':'No se mejora'}</button>
    ${bb.id==='juice'?`<button id="cJz"><i style="background:#fff4dc url(ui/jz_book.webp) center/90% no-repeat"></i>Recetas de zumo${S.jz&&S.jz.r&&S.jz.r.end<=Date.now()?' · ¡lista!':''}</button>`:''}
    <button id="cIn">${ic('#e2b64e','i')}Información</button>
    <button id="cMv">${ic('#118ab2','✥')}Mover</button>
@@ -689,7 +690,7 @@ function showInfo(bb){const it=IT[bb.id],u=bu(bb),mx=maxU(bb),tr=TREES[bb.id],ro
   if(it.inc)rows.push(['Acumulado',`${Math.floor(bb.s||0)} de ${Math.round(capOf(bb))} monedas${isFull(bb)?' · ¡LLENO!':''}`]);
   if(bb.id==='fruit')rows.push(['Consumo','1 fruta por visita · tienes '+S.fruit]);
   if(tr)rows.push(['Fruta',ripe(bb)?`¡${tr.y} ${tr.n} listas para recoger!`:`${tr.y} ${tr.n} en ${Math.ceil(tr.t-(bb.gr||0))} s`]);
-  if(busy(bb))rows.push(['Obras',`Termina en ${Math.ceil((bb.ut-Date.now())/1000)} s`]);
+  if(busy(bb))rows.push([bb.nb?'Construcción':'Obras',`Termina en ${fmtS(bb.ut-Date.now())}`]);
   else if(UPN[bb.id]&&u<mx-1)rows.push(['Siguiente nivel',`${UPN[bb.id][u+1]}: ${stat(bb,u+1)}`]);
   rows.push(['Valor de venta',`${Math.floor(it.cost/2)} monedas`]);
   modal(`<h2>${bname(bb)}</h2><div class="exgrid"><canvas id="inf" width="480" height="480" style="aspect-ratio:1;max-height:260px;object-fit:contain"></canvas><div><p style="font-weight:800;margin-top:0">${DESC[bb.id]||''}</p><table class="itab">${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table><div class="btns" style="margin-top:12px">${UPN[bb.id]&&(u<mx-1||busy(bb))?'<button class="b3 g" id="iUp">Mejorar</button>':''}<button class="b3 r" id="iOk">Cerrar</button></div></div></div>`);
@@ -710,10 +711,10 @@ function hitB(w){const list=S.b.filter(b=>b!==moving).sort((a,b)=>(b.x+b.y+IT[b.
     else{const wd=TW*z*.8,h=hgt(bb)+20;if(Math.abs(w.x-p.x)<wd/2&&w.y<p.y+TH/2*z&&w.y>p.y-h)return bb}}
   return null}
 function showB(bb){const it=IT[bb.id],u=bu(bb);
-  if(busy(bb)){const left=Math.ceil((bb.ut-Date.now())/1000);modal(`<h2>En obras</h2><p style="font-weight:800">${UPN[bb.id][bb.nu]} estará lista en ${left} s.</p><div class="btns"><button class="b3 g" id="mFin" ${S.shells>=2?'':'disabled'}>Terminar ya · 2 conchas</button></div>`);$('mFin').onclick=()=>{S.shells-=2;bb.ut=Date.now();closeM();hud()};return}
+  if(busy(bb)){const rc=rushCost(bb),nm=bb.nb?IT[bb.id].n:UPN[bb.id][bb.nu];modal(`<h2>${bb.nb?'En construcción':'En obras'}</h2><div style="display:flex;gap:14px;align-items:center;justify-content:center"><img src="ui/en_scaf.webp" alt="" style="width:90px"><p style="font-weight:800">${nm} estará ${bb.nb?'construida':'lista'} en <b id="rushT">${fmtS(bb.ut-Date.now())}</b>.</p></div><div class="btns"><button class="b3 g" id="mFin" ${S.shells>=rc?'':'disabled'}>Terminar ya · ${rc} ${rc>1?'conchas':'concha'}</button></div>`);const iv=setInterval(()=>{const e=$('rushT');if(!e||!busy(bb)){clearInterval(iv);return}e.textContent=fmtS(bb.ut-Date.now())},1000);$('mFin').onclick=()=>{const r=rushCost(bb);if(S.shells<r)return;S.shells-=r;bb.ut=Date.now();closeM();save();hud()};return}
   if(!UPN[bb.id]||u>=maxU(bb)-1){modal(`<h2>${bname(bb)}</h2><p style="font-weight:800">${DESC[bb.id]}</p><p>${stat(bb,u)} · ${CAT[it.c][0]}${u>=maxU(bb)-1?' · Nivel máximo':''}</p><div class="btns"><button class="b3 g" id="mOk">Vale</button></div>`);$('mOk').onclick=closeM;return}
-  const cost=it.cost*2*(u+1),lv=it.lvl+u+1,secs=30*(u+1),sh=3*(u+1),okL=S.lvl>=lv;
-  modal(`<h2>¿Mejorar a ${UPN[bb.id][u+1]}?</h2><div class="exgrid"><canvas id="upc" width="480" height="480" style="aspect-ratio:1;max-height:300px;object-fit:contain"></canvas><div><p style="font-weight:800;margin-top:0">¡Mejorar tus edificios atrae a más clientes!</p><p>${stat(bb,u)} → <b style="color:#3f9a1c">${stat(bb,u+1)}</b></p><p>Tarda ${secs} segundos.${okL?'':` <b style="color:#b8352b">Necesitas nivel ${lv}.</b>`}</p>
+  const cost=it.cost*2*(u+1),lv=it.lvl+u+1,secs=upTime(it.cost*2*(u+1)),sh=3*(u+1),okL=S.lvl>=lv;
+  modal(`<h2>¿Mejorar a ${UPN[bb.id][u+1]}?</h2><div class="exgrid"><canvas id="upc" width="480" height="480" style="aspect-ratio:1;max-height:300px;object-fit:contain"></canvas><div><p style="font-weight:800;margin-top:0">¡Mejorar tus edificios atrae a más clientes!</p><p>${stat(bb,u)} → <b style="color:#3f9a1c">${stat(bb,u+1)}</b></p><p>Tarda ${fmtS(secs*1000)}.${okL?'':` <b style="color:#b8352b">Necesitas nivel ${lv}.</b>`}</p>
    <div class="btns" style="justify-content:flex-start"><button class="b3 g" id="mUp" ${okL&&S.coins>=cost?'':'disabled'}>Mejorar · ${cost}</button><button class="b3 r" id="mIn" ${okL&&S.coins>=cost&&S.shells>=sh?'':'disabled'}>Al instante · ${cost} + ${sh} conchas</button></div></div></div>`);
   const c=$('upc').getContext('2d'),z=it.sz,im=sprOf(bb.id,u+1);if(im){const w=SPRDEF[bb.id][u+1],h=w*im.height/im.width,f=Math.min(440/w,440/h);c.translate(240,466);c.scale(f,f);drawSpr(c,bb.id,u+1,0,-TH/2*z-4,0)}else{c.translate(0,90);c.scale(3.6,3.6);const sc=z>1?.6:1;c.translate(67,50);c.scale(sc,sc);drawB(c,{id:bb.id,u:u+1},{x:0,y:z>1?20:10},0,u+1,0)}
   const go=inst=>{S.coins-=cost;if(inst){S.shells-=sh;bb.u=u+1;toast(`¡${bname(bb)}!`);gain(20)}else{bb.nu=u+1;bb.uT=secs*1000;bb.ut=Date.now()+secs*1000}closeM();save();hud()};
@@ -912,6 +913,7 @@ function shellDraw(c,s){{const im=SHIMG[s.t];if(im&&im.complete&&im.naturalWidth
   c.beginPath();for(let k=0;k<5;k++){const a=Math.PI+.5+k/4*(Math.PI-1);c.moveTo(0,4);c.lineTo(Math.cos(a)*6.5,Math.sin(a)*5.5)}c.stroke();c.restore();if(Math.sin(time*4+s.i)>.8){circ(c,p.x+7,p.y-11,2.2,'#fff')}}
 
 function drawB(c,bb,p,nt,u=bu(bb),t=time){const it=IT[bb.id],z=it.sz,s=SC[u],k=L.length;
+  if(bb.nb&&busy(bb)){shadow(c,p.x,p.y+4,40*z);scaff(c,bb,p,it,z,0);return}
   if(sprOf(bb.id,u)){shadow(c,p.x,p.y+4,40*z+u*3);drawSpr(c,bb.id,u,p.x,p.y,bb.r);if(nt>.2)L.push([p.x-SPRDEF[bb.id][u]*.3,p.y-sprH(bb.id,u)*.45,45]);if(busy(bb))scaff(c,bb,p,it,z,sprH(bb.id,u)-14);return}
   c.save();c.translate(p.x,p.y);c.scale(PS,PS);c.translate(-p.x,-p.y);
   if(u>=2){D.palm(c,p.x-30*z,p.y-9*z,t);D.palm(c,p.x+28*z,p.y-11*z,t)}
@@ -921,8 +923,9 @@ function drawB(c,bb,p,nt,u=bu(bb),t=time){const it=IT[bb.id],z=it.sz,s=SC[u],k=L
   if(u>=2){torchAt(c,p.x-36*z,p.y+2*z,t);torchAt(c,p.x+36*z,p.y+2*z,t);const fy=p.y-it.h*s-6;c.strokeStyle='#5a3418';c.lineWidth=1.5;c.beginPath();c.moveTo(p.x+14,fy+8);c.lineTo(p.x+14,fy-10);c.stroke();c.beginPath();c.moveTo(p.x+14,fy-10);c.quadraticCurveTo(p.x+22,fy-9,p.x+26,fy-5);c.lineTo(p.x+14,fy-3);c.closePath();c.fillStyle='#ff5a5f';c.fill();c.strokeStyle=OL;c.lineWidth=1;c.stroke()}
   c.restore();for(let i=k;i<L.length;i++){L[i]=[p.x+(L[i][0]-p.x)*PS,p.y+(L[i][1]-p.y)*PS,L[i][2]]}
   if(busy(bb))scaff(c,bb,p,it,z,it.h*s*PS)}
-function scaff(c,bb,p,it,z,h){{c.lineCap='round';c.strokeStyle='#a4713f';c.lineWidth=3;c.beginPath();for(const dx of[-24*z,24*z,0]){const dy=dx?0:12*z;c.moveTo(p.x+dx,p.y+dy);c.lineTo(p.x+dx,p.y+dy-h)}c.moveTo(p.x-24*z,p.y-h*.3);c.lineTo(p.x+24*z,p.y-h*.7);c.moveTo(p.x-24*z,p.y-h*.75);c.lineTo(p.x+24*z,p.y-h*.25);c.stroke();
-   const tot=bb.uT||30000,f=Math.min(1,1-(bb.ut-Date.now())/tot),by=p.y-h-14;c.beginPath();c.roundRect(p.x-22,by,44,9,5);c.fillStyle='#4a2810';c.fill();c.beginPath();c.roundRect(p.x-20,by+2,40*f,5,3);c.fillStyle='#8fd65e';c.fill()}}
+function scaff(c,bb,p,it,z,h){if(SCAF.complete&&SCAF.naturalWidth){const w=(bb.nb?78:66)*z,hh=w*SCAF.height/SCAF.width;if(bb.nb)h=hh-10;c.globalAlpha=bb.nb?1:.92;c.drawImage(SCAF,p.x-w/2,p.y+TH*z/2-hh-4+(bb.nb?0:-Math.max(0,h-hh)*.4),w,hh);c.globalAlpha=1}else if(bb.nb)h=50;{if(!(SCAF.complete&&SCAF.naturalWidth)){c.lineCap='round';c.strokeStyle='#a4713f';c.lineWidth=3;c.beginPath();for(const dx of[-24*z,24*z,0]){const dy=dx?0:12*z;c.moveTo(p.x+dx,p.y+dy);c.lineTo(p.x+dx,p.y+dy-h)}c.moveTo(p.x-24*z,p.y-h*.3);c.lineTo(p.x+24*z,p.y-h*.7);c.moveTo(p.x-24*z,p.y-h*.75);c.lineTo(p.x+24*z,p.y-h*.25);c.stroke()}
+   const tot=bb.uT||30000,f=Math.max(0,Math.min(1,1-(bb.ut-Date.now())/tot)),by=p.y-h-14;c.beginPath();c.roundRect(p.x-22,by,44,9,5);c.fillStyle='#4a2810';c.fill();c.beginPath();c.roundRect(p.x-20,by+2,40*f,5,3);c.fillStyle='#8fd65e';c.fill();c.font='13px "Lilita One",sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#4a2810';const tt=fmtS(bb.ut-Date.now());c.strokeText(tt,p.x+6,by-4);c.fillStyle='#fff';c.fillText(tt,p.x+6,by-4);if(HGI.complete&&HGI.naturalWidth)c.drawImage(HGI,p.x-6-c.measureText(tt).width/2-12,by-18,13,16)}}
+const SCAF=new Image();SCAF.src='ui/en_scaf.webp';const HGI=new Image();HGI.src='ui/en_hour.webp';
 function volFX(c){const v=craterW(),t=time,e=erupt>0,lg=e?1:.55+Math.sin(t*2)*.2;L.push([v.x,v.y,140]);
   const g=c.createRadialGradient(v.x,v.y,0,v.x,v.y,e?60:34);g.addColorStop(0,`rgba(255,220,120,${.55*lg})`);g.addColorStop(1,'rgba(255,120,40,0)');c.fillStyle=g;c.fillRect(v.x-60,v.y-60,120,120);
   const n=e?12:5;for(let k=0;k<n;k++){const p=(t*(e?.45:.18)+k/n)%1,r=6+p*(e?26:16),px=v.x+Math.sin(p*5+k)*8+p*(e?20:26),py=v.y-6-p*(e?170:90);const fire=e&&k%3===0;
@@ -1013,7 +1016,7 @@ function update(dt){time+=dt;S.pt=(S.pt||0)+dt;const cap=capacity(),ap=appeal(),
   trashT-=dt;if(trashT<=0){trashT=150+rnd()*90;if(G.length>=3){const at=S.b.filter(b=>IT[b.id].inc);const b=at.length?pick(at):null;dropTrash(b,b?trashType(b.id):null)}}
   if(pineT>0)pineT-=dt;if(erupt>0)erupt-=dt;
   // helicóptero
-  const pads=S.b.filter(b=>b.id==='heli');heliT-=dt;
+  const pads=S.b.filter(b=>b.id==='heli'&&!b.nb);heliT-=dt;
   if(!HELI&&pads.length&&heliT<=0&&G.length<cap){const p=pick(pads);HELI={px:p.x+1,py:p.y+1,alt:1,ph:'in',t:0,u:Math.min(2,p.u||0)}}
   if(HELI){const h=HELI;h.t+=dt;if(h.ph==='in'){h.alt=Math.max(0,1-h.t/3);if(h.t>=3){h.ph='wait';h.t=0}}
     else if(h.ph==='wait'){if(h.t>2){for(let k=0;k<[2,3,4][HELI.u||0]&&G.length<capacity();k++)spawn(h.px+(rnd()-.5)*.8,h.py+.6+rnd()*.3);h.ph='out';h.t=0}}
@@ -1034,7 +1037,7 @@ function update(dt){time+=dt;S.pt=(S.pt||0)+dt;const cap=capacity(),ap=appeal(),
     else g.hp=Math.min(100,g.hp+2+ap*.03);
     g.v++;pickTarget(g)}
   for(let i=FX.length-1;i>=0;i--){FX[i].t+=dt;if(FX[i].t>1.2)FX.splice(i,1)}
-  tick+=dt;if(tick>.5){tick=0;for(const b of S.b)if(b.ut&&b.ut<=Date.now()){b.u=b.nu;delete b.ut;delete b.nu;toast(`¡Obra terminada: ${bname(b)}!`);const p=center(b);FX.push({x:p.x,y:p.y-60,t:0,txt:'★',col:'#ffd166'});gain(20);save()}const m=curMIS()[miGet()];if(m&&m.ok()){S.coins+=m.r;S.shells+=m.sh||0;gain(Math.ceil(m.r/5));toast(`Misión completada: +${m.r} monedas${m.sh?` y ${m.sh} conchas`:''}`);miInc();showMis();buildShop();save()}hud()}
+  tick+=dt;if(tick>.5){tick=0;for(const b of S.b)if(b.ut&&b.ut<=Date.now()){const nb=b.nb;b.u=b.nu||0;delete b.ut;delete b.nu;delete b.nb;if(!b.u)delete b.u;toast(nb?`¡Construcción terminada: ${bname(b)}!`:`¡Obra terminada: ${bname(b)}!`);const p=center(b);FX.push({x:p.x,y:p.y-60,t:0,txt:'★',col:'#ffd166'});gain(20);save()}const m=curMIS()[miGet()];if(m&&m.ok()){S.coins+=m.r;S.shells+=m.sh||0;gain(Math.ceil(m.r/5));toast(`Misión completada: +${m.r} monedas${m.sh?` y ${m.sh} conchas`:''}`);miInc();showMis();buildShop();save()}hud()}
   wantT-=dt;if(wantT<=0){wantT=25;const miss=WANTS.filter(w=>!has(w)&&G.some(g=>g.want===w));if(miss.length&&G.length>2)toast(`Tus turistas piden: ${CAT[miss[0]][0].toLowerCase()}`)}
 }
 
@@ -1086,7 +1089,7 @@ function collect(bb){if(ripe(bb)){harvest(bb);return true}const amt=Math.floor(b
 function click(sx,sy){const w=toWorld(sx,sy),t=toTile(w);
   
   if(tool==='move'){if(!moving){const bb=OCC.get(t.x+','+t.y);if(bb){moving=bb;toast('Elige dónde colocarlo')}}else{if(canPlace(moving.id,t.x,t.y,moving)){moving.x=t.x;moving.y=t.y;reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});save();moving=null;tool=null;buildShop()}else toast('No cabe ahí · Esc para cancelar')}return}
-  if(tool&&IT[tool]){if(canPlace(tool,t.x,t.y)){const it=IT[tool];S.coins-=it.cost;S.b.push({id:tool,x:t.x,y:t.y,s:0});reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});gain(Math.ceil(it.cost/10));const p=center(S.b[S.b.length-1]);FX.push({x:p.x,y:p.y-20,t:0,txt:'-'+it.cost,col:'#fff'});tool=null;save();hud();buildShop()}
+  if(tool&&IT[tool]){if(canPlace(tool,t.x,t.y)){const it=IT[tool];S.coins-=it.cost;{const bt=bTime(tool);S.b.push({id:tool,x:t.x,y:t.y,s:0,nb:1,nu:0,uT:bt*1000,ut:Date.now()+bt*1000})}reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});gain(Math.ceil(it.cost/10));const p=center(S.b[S.b.length-1]);FX.push({x:p.x,y:p.y-20,t:0,txt:'-'+it.cost,col:'#fff'});tool=null;save();hud();buildShop()}
     else if(hasTrash(t.x,t.y))toast('Limpia primero la basura');else if(S.coins<IT[tool].cost)toast('No tienes monedas suficientes');else if(IT[tool].zone==='water')toast(T[t.y*N+t.x]===7?'Ponlo pegado a la orilla para que lleguen los turistas':'Este edificio va en el agua de la laguna');else if(IT[tool].zone==='beach')toast('Este edificio va en la arena de la playa');else if(!own(t.x,t.y)&&land(t.x,t.y))toast('Ese terreno aún no es tuyo: amplía la isla');return}
   if(tool==='sell'){const bb=OCC.get(t.x+','+t.y);if(bb){collect(bb);const back=Math.floor(IT[bb.id].cost/2);S.coins+=back;S.b.splice(S.b.indexOf(bb),1);reocc();toast(`Vendido: +${back} monedas`);save();hud();buildShop()}return}
   for(let i=0;i<S.trash.length;i++){const r=S.trash[i],p=iso(r.x+.5,r.y+.5);if((r.x===t.x&&r.y===t.y)||Math.hypot(w.x-p.x,w.y-(p.y-16))<24){cleanTrash(i);return}}
