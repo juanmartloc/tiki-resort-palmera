@@ -56,6 +56,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div hidden><span id="face"></span><span id="happy"></span><span id="trashStat"></span><span id="trashN"></span><span id="appeal"></span><span id="clock"></span></div>
   <button class="sq" id="misBtn" title="Misiones" aria-label="Misiones"><span class="nb" id="misDot" hidden>!</span></button>
   <button class="sq lbl" id="carveBtn" title="Taller tiki: talla y gana conchas" aria-label="Taller tiki"><span id="carveL">Taller</span></button>
+  <button class="sq lbl" id="strkBtn" title="Premio diario" aria-label="Premio diario"><span id="strkL">Racha</span><b class="nb" id="strkDot" hidden>!</b></button>
 </header>
 
 <style>
@@ -433,6 +434,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mrow.todo{border-image:url(ui/mm_tab_off.webp) 24 46 24 18 fill stretch;border-width:9px 26px 9px 10px;background:none;box-shadow:none;padding:4px 8px}
 .mrow.todo .mtx b{color:#fff;text-shadow:0 1px 2px #2a2018}.mrow.todo .mrw{color:#fff;text-shadow:0 1px 2px #2a2018}.mrow.todo .mst img{width:28px}
 .mst img{width:34px;height:auto}
+
+
+#strkBtn{position:absolute;right:8px;top:168px;width:70px;height:70px;background:url(ui/en_torch.webp) center/contain no-repeat;border:0;box-shadow:none}
+#strkBtn span{font-size:13px;bottom:-12px}#strkBtn.ready{animation:bob 1.4s ease-in-out infinite}
+#strkBtn .nb{position:absolute;right:6px;top:2px}
+.dcal{position:relative;margin:0 auto 6px;width:min(520px,100%)}
+.dcal>img{width:100%;display:block}
+.dhead{display:flex;align-items:center;justify-content:center;gap:10px;font:400 20px "Lilita One";color:#7a3b1c;margin:-4px 0 8px}.dhead img{width:34px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:4px 0 12px}
+.day{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 2px 8px;border-radius:12px;background:linear-gradient(#fff8e6,#f6e0ae);border:3px solid #d9a24a;box-shadow:0 2px 0 #b07c2e;font:400 13px "Lilita One";color:#7a3b1c}
+.day i{font-style:normal;font-size:12px;color:#a06a2c}.day img{width:40px;height:40px;object-fit:contain}.day b{font-weight:400;font-size:14px;display:flex;align-items:center;gap:1px}.day b .shell{width:16px;height:16px}
+.day.got{filter:saturate(.5);opacity:.75}.day.got::after{content:"";position:absolute;right:-6px;top:-8px;width:26px;height:26px;background:url(ui/mm_ok.webp) center/contain no-repeat}
+.day.today{border-color:#5fae2e;background:linear-gradient(#fbffe9,#dff3b4);box-shadow:0 0 0 3px rgba(95,174,46,.45),0 2px 0 #2c6410;animation:bob 1.4s ease-in-out infinite}
+.day.big{grid-column:span 1;background:linear-gradient(#fff3c4,#ffd76a)}.day.big img{width:48px;height:48px}
+@media (max-width:520px){.days{grid-template-columns:repeat(4,1fr)}}
 
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
@@ -1290,6 +1306,28 @@ function showJuice(){jzTick();const z=jzS(),lv=jzMax();
 
 function shopOpen(o){$('shopP').classList.toggle('open',o);$('shopBg').classList.toggle('on',o);$('shopBtn').classList.toggle('on',o)}
 $('shopBtn').onclick=()=>shopOpen(!$('shopP').classList.contains('open'));$('shopX').onclick=()=>shopOpen(false);$('shopBg').onclick=()=>shopOpen(false);
+// ---- premio diario con racha ----
+const DREW=[{c:100},{c:200},{sh:2},{c:400},{f:10},{c:700},{c:1200,sh:8,chest:1}];
+const dayN=(t=Date.now())=>{const d=new Date(t);return Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)};
+const dScale=()=>1+Math.floor((S.lvl||1)/5)*.5;
+function dState(){const st=S.dly||{d:-9,n:0},today=dayN(),can=st.d!==today,cont=st.d===today-1||st.d===today,streak=can?(cont?st.n:0):st.n;return {st,today,can,streak,idx:can?streak%7:(st.n-1)%7}}
+function dRew(r){const k=dScale();return {c:r.c?Math.round(r.c*k):0,sh:r.sh||0,f:r.f||0}}
+function dIcon(r){return r.chest?'ui/en_chest_o.webp':r.sh&&!r.c?'sprites/shell_0.webp':r.f?'sprites/fr_orange.webp':'sprites/coin.webp'}
+function dTxt(r,plain){const v=dRew(r);return plain?[v.c?v.c.toLocaleString('es-ES')+' monedas':'',v.sh?v.sh+' conchas':'',v.f?v.f+' de fruta':''].filter(Boolean).join(' + '):[v.c?v.c.toLocaleString('es-ES'):'',v.sh?(v.c?' + ':'')+v.sh+'<span class="shell"></span>':'',v.f?v.f+' fruta':''].join('')}
+function strkUI(){const d=dState();$('strkL').textContent=d.can?'¡Premio!':`Racha ${d.streak}`;$('strkBtn').classList.toggle('ready',d.can);$('strkDot').hidden=!d.can}
+function showDaily(){const d=dState(),dayNum=d.can?d.streak+1:d.st.n,wk=Math.floor((dayNum-1)/7);
+  const cells=DREW.map((r,i)=>{const n=wk*7+i+1,got=n<dayNum||(!d.can&&n===dayNum),today=d.can&&n===dayNum;return `<div class="day${got?' got':''}${today?' today':''}${r.chest?' big':''}"><i>Día ${n}</i><img src="${dIcon(r)}" alt=""><b>${dTxt(r)}</b></div>`}).join('');
+  modal(`<h2>Premio diario</h2><div class="dhead"><img src="ui/en_torch.webp" alt="">${d.can?(d.streak?`¡Llevas ${d.streak} ${d.streak>1?'días':'día'} seguidos!`:'¡Empieza tu racha!'):`Racha: ${d.st.n} ${d.st.n>1?'días':'día'}`}</div>
+   <div class="days">${cells}</div>
+   <p style="font-weight:800;margin:0 0 10px">${d.can?'Entra cada día para que el premio sea mayor. Si fallas un día, la racha vuelve a empezar.':'Ya has recogido el premio de hoy. ¡Vuelve mañana para no perder la racha!'}</p>
+   <div class="btns">${d.can?'<button class="b3 g" id="dGet">¡Recoger!</button>':'<button class="b3 g" id="dOk">Vale</button>'}</div>`);
+  $('parch').style.width='min(640px,100%)';
+  if(!d.can){$('dOk').onclick=closeM;return}
+  $('dGet').onclick=()=>{const r=DREW[(dayNum-1)%7],v=dRew(r);S.coins+=v.c;S.shells+=v.sh;S.fruit=(S.fruit||0)+v.f;S.dly={d:d.today,n:dayNum};save();hud();strkUI();closeM();
+    toast(`¡Premio del día ${dayNum}! ${dTxt(r,1)}`);gain(5);if(typeof liveSync==='function')try{liveSync()}catch(e){}}}
+$('strkBtn').onclick=showDaily;strkUI();setInterval(strkUI,60000);
+{let tr=0;const ask=()=>{if(!dState().can)return;if(document.querySelector('#modal.on')||document.getElementById('clouds')){if(++tr<40)setTimeout(ask,3000);return}showDaily()};setTimeout(ask,2500)}
+
 let misSeen=-1;$('misBtn').onclick=()=>{misSeen=S.isl+':'+miGet();$('misDot').hidden=true;$('misBtn').classList.remove('new');showMisMenu(S.isl)};
 function showMisMenu(isl){const L=MISL[isl]||MIS,pr=Math.min(L.length,(S.mis||{})[isl]||0),here=isl===S.isl,pct=Math.round(pr/L.length*100);
   const own=[...S.owned].sort((a,b)=>(ISLANDS[a].tier||1)-(ISLANDS[b].tier||1)||a-b);
