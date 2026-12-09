@@ -1463,7 +1463,7 @@ const FISH=[
  {id:'sword',n:'Pez espada',t:3,em:'🐟',c:180},{id:'octopus',n:'Pulpo morado',t:3,em:'🐙',c:200},{id:'manta',n:'Raya manta',t:3,em:'🐟',c:220},
  {id:'hammer',n:'Tiburón martillo dorado',t:4,em:'🦈',c:600,sh:5},{id:'lava',n:'Pez de lava',t:4,em:'🔥',c:650,sh:5},{id:'turtle',n:'Tortuga de jade',t:4,em:'🐢',c:700,sh:6},
  {id:'rainbow',n:'Pez arcoíris',t:5,em:'🌈',c:1500,dia:2},{id:'whale',n:'Ballena de cristal',t:5,em:'🐋',c:1800,dia:2},{id:'dragon',n:'Dragón marino',t:5,em:'🐉',c:2000,dia:3}];
-const BAIT_MAX=5,BAIT_MS=10*60e3;
+const BAIT_MAX=5,BAIT_MS=10*60e3,BAIT_SH=2;
 function fsS(){if(!S.fs)S.fs={bait:BAIT_MAX,bt:Date.now(),inv:{},seen:{},tr:{}};const f=S.fs;if(f.bait<BAIT_MAX){const n=Math.floor((Date.now()-f.bt)/BAIT_MS);if(n>0){f.bait=Math.min(BAIT_MAX,f.bait+n);f.bt+=n*BAIT_MS}}else f.bt=Date.now();return f}
 const fImg=(f,big)=>`<span class="fimg"><img src="ui/fish_${f.id}.webp" alt="" onerror="this.replaceWith(document.createTextNode('${f.em}'))"></span>`;
 function fishUI(){const f=fsS();$('fishDot').hidden=!f.bait;$('fishDot').textContent=f.bait;$('fishL').textContent=f.bait?'Pescar':fmtT(BAIT_MS-(Date.now()-f.bt))}
@@ -1471,10 +1471,11 @@ function rollFish(){const k=(S.charmLuck||0);let r=Math.random()*100,t=1;for(t=5
   let tot=0,tier=1;const roll=Math.random()*100;for(let i=5;i>=1;i--){tot+=FT[i].p;if(roll<tot){tier=i;break}}const pool=FISH.filter(x=>x.t===tier);return pool[(Math.random()*pool.length)|0]}
 let FST=null;
 function showFish(){const f=fsS();if(FST&&FST.raf)cancelAnimationFrame(FST.raf);FST={st:'idle'};
-  modal(`<h2>Pesca en el muelle</h2><div class="fbar"><span class="fbait"><img src="ui/fs_worm.webp" alt="" style="height:30px">Cebos: <b id="fBait">${f.bait} / ${BAIT_MAX}</b> <small id="fNext" style="color:#8a5a2b">${f.bait<BAIT_MAX?'· +1 en '+fmtT(BAIT_MS-(Date.now()-f.bt)):''}</small></span><button class="b3 g" id="fAq" style="font-size:14px;min-height:34px;padding:2px 12px"><img src="ui/fs_aquarium.webp" alt="" style="height:24px;vertical-align:middle;margin-right:4px">Acuario</button></div>
+  modal(`<h2>Pesca en el muelle</h2><div class="fbar"><span class="fbait"><img src="ui/fs_worm.webp" alt="" style="height:30px">Cebos: <b id="fBait">${f.bait} / ${BAIT_MAX}</b> <small id="fNext" style="color:#8a5a2b">${f.bait<BAIT_MAX?'· +1 en '+fmtT(BAIT_MS-(Date.now()-f.bt)):''}</small>${f.bait<BAIT_MAX?`<button class="aqd" id="fRef" style="margin:0 0 0 6px;border-color:#b5762f;background:linear-gradient(#fff3d6,#f3cf8a);color:#7a3b1c;box-shadow:0 2px 0 #b5762f" ${S.shells>=(BAIT_MAX-f.bait)*BAIT_SH?'':'disabled'}>Reponer · ${(BAIT_MAX-f.bait)*BAIT_SH}<span class="shell" style="width:16px;height:16px;display:inline-block"></span></button>`:''}</span><button class="b3 g" id="fAq" style="font-size:14px;min-height:34px;padding:2px 12px"><img src="ui/fs_aquarium.webp" alt="" style="height:24px;vertical-align:middle;margin-right:4px">Acuario</button></div>
    <div class="fscene" id="fSc"><img class="frod" src="ui/fs_rod.webp" alt=""><div class="fmsg" id="fMsg">${f.bait?'Toca el agua para lanzar':'No te quedan cebos. Vuelve en un rato'}</div></div>
    <div class="btns" style="margin-top:10px"><button class="b3 g" id="fGo" ${f.bait?'':'disabled'}>Lanzar</button></div>`);
   $('parch').style.width='min(640px,100%)';$('fAq').onclick=showAquarium;
+  if($('fRef'))$('fRef').onclick=()=>{const k=(BAIT_MAX-f.bait)*BAIT_SH;if(S.shells<k){toast('No tienes conchas suficientes');return}S.shells-=k;f.bait=BAIT_MAX;f.bt=Date.now();save();hud();fishUI();toast('¡Cebos repuestos!');showFish()};
   const sc=$('fSc');const act=e=>{if(e)e.preventDefault();fishAct('down')};
   sc.addEventListener('pointerdown',act);sc.addEventListener('pointerup',()=>fishAct('up'));sc.addEventListener('pointerleave',()=>fishAct('up'));
   $('fGo').addEventListener('pointerdown',e=>{e.preventDefault();fishAct('down')});$('fGo').addEventListener('pointerup',()=>fishAct('up'))}
