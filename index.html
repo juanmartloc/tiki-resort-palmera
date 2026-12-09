@@ -536,6 +536,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sbox .nx{position:absolute;right:12px;bottom:6px;font:400 14px "Lilita One";color:#b5762f;animation:bob 1s infinite}
 .schap{position:absolute;left:0;right:0;top:14px;text-align:center;font:400 22px "Lilita One";color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 .stbtns{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.feriac{background:linear-gradient(#fff3fb,#ffd9ef)!important;border-color:#e05aa0!important}.feriac .q{font-size:44px}
 .stlist{display:grid;gap:8px;text-align:left}.stlist button{display:flex;justify-content:space-between;align-items:center}
 html,body,canvas,.modal,.parch{cursor:url(ui/cur_arrow.png) 0 0,auto}
 button,a,label,select,.card,.tab,.vtab,.islnm,.ava,.trk,.story,.fscene,.aq,.day,.sq,.bigb,.islbtn,canvas.hand,[data-of],[data-go],[data-mi],[data-st]{cursor:url(ui/cur_hand.png) 1 0,pointer!important}
@@ -835,7 +836,8 @@ function showB(bb){const it=IT[bb.id],u=bu(bb);
   const go=inst=>{S.coins-=cost;if(inst){S.shells-=sh;bb.u=u+1;toast(`¡${bname(bb)}!`);gain(20)}else{bb.nu=u+1;bb.uT=secs*1000;bb.ut=Date.now()+secs*1000}closeM();save();hud()};
   $('mUp').onclick=()=>go(0);$('mIn').onclick=()=>go(1)}
 const UNL=[{lvl:8,c:5000,sh:50,dia:8},{lvl:12,c:12000,sh:100,dia:15},{lvl:16,c:25000,sh:180,dia:25}];
-const tierOwned=()=>S.owned.filter(i=>ISLANDS[i]&&ISLANDS[i].tier).length,islTotal=()=>S.owned.filter(i=>ISLANDS[i]&&!ISLANDS[i].tier).length+UNL.length;
+const tierOwned=()=>S.owned.filter(i=>ISLANDS[i]&&ISLANDS[i].tier).length,islTotal=()=>S.owned.filter(i=>ISLANDS[i]&&!ISLANDS[i].tier).length+UNL.length+ISLANDS.filter((d,i)=>d.special&&!S.owned.includes(i)).length;
+const FERIA_COST=50000;
 const THUMB=ISLANDS.map(d=>{const i=new Image();i.src=d.src;return i});
 function islandIncome(st,el){for(const b of st.b){const it=IT[b.id];if(it.inc){const cp=it.inc*MUL[b.u||0]*(ISLANDS[st.i]?.p?.inc||1)*STORE;b.s=Math.min(cp,(b.s||0)+cp*el/FILL_S)}if(TREES[b.id])b.gr=Math.min(TREES[b.id].t,(b.gr||0)+el)}}
 function goIsland(i,fresh){if(i===S.isl)return;cloudTrans(()=>goIsland0(i,fresh))}
@@ -851,13 +853,15 @@ function goIsland0(i,fresh){if(i===S.isl)return;S.other[S.isl]={b:S.b,trash:S.tr
   save();showMis();buildShop();hud();closeM();if(fresh)setTimeout(showWelcome,300);else toast(`Has viajado a ${islNm()}`)}
 function unlockIsland(pay){const n=tierOwned(),u=UNL[n];if(!u)return;if(pay==='d'){if((S.dia||0)<u.dia){toast('No tienes diamantes suficientes');return}S.dia-=u.dia}else if(S.lvl<u.lvl){toast(`Necesitas nivel ${u.lvl}`);return}
   if(pay==='d'){}else if(pay==='c'){if(S.coins<u.c){toast('No tienes monedas suficientes');return}S.coins-=u.c}else{if(S.shells<u.sh){toast('No tienes conchas suficientes');return}S.shells-=u.sh}
-  const tierNext=ISLANDS.map((d,i)=>i).filter(i=>ISLANDS[i].tier&&!S.owned.includes(i)).sort((a,b)=>ISLANDS[a].tier-ISLANDS[b].tier)[0],free=ISLANDS.map((d,i)=>i).filter(i=>!S.owned.includes(i)),ni=tierNext!==undefined?tierNext:pick(free);S.owned.push(ni);gain(100);goIsland(ni,true);storyCheck()}
+  const tierNext=ISLANDS.map((d,i)=>i).filter(i=>ISLANDS[i].tier&&!S.owned.includes(i)).sort((a,b)=>ISLANDS[a].tier-ISLANDS[b].tier)[0],free=ISLANDS.map((d,i)=>i).filter(i=>!S.owned.includes(i)&&!ISLANDS[i].special),ni=tierNext!==undefined?tierNext:pick(free);S.owned.push(ni);gain(100);goIsland(ni,true);storyCheck()}
 function showExpand(){const n=tierOwned(),u=UNL[n];
   const cards=ISLANDS.map((d,i)=>{const own=S.owned.includes(i);if(!own)return'';return `<div class="isc${i===S.isl?' cur':''}"><canvas data-th="${i}" width="240" height="150"></canvas><b>${esc(islNm(i))}</b><small>${d.vol}</small>${i===S.isl?'<span class="here">Estás aquí</span>':`<button class="b3 g" data-go="${i}" style="font-size:14px;padding:4px 14px;min-height:34px">Viajar</button>`}</div>`}).join('');
   const lock=u?`<div class="isc lockc"><div class="q">?</div><b>¡Desbloquea una nueva isla!</b><div class="req" style="margin:6px 0;font-size:13px">Requisitos:<br><span style="color:${S.lvl>=u.lvl?'#3f9a1c':'#b8352b'}">Nivel ${u.lvl}</span> · y pagar ${u.c.toLocaleString('es-ES')} monedas o ${u.sh} conchas</div><div class="btns" style="gap:8px"><button class="b3 g" id="uC" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.lvl>=u.lvl&&S.coins>=u.c?'':'disabled'}>${u.c.toLocaleString('es-ES')} monedas</button><button class="b3 r" id="uS" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.lvl>=u.lvl&&S.shells>=u.sh?'':'disabled'}>${u.sh} conchas</button></div><button class="b3 g" id="uD" style="font-size:13px;padding:4px 10px;min-height:34px;margin-top:6px" ${(S.dia||0)>=u.dia?'':'disabled'}>Sin esperar · ${u.dia} <span class="dia"></span></button></div>`:'<div class="isc lockc"><b>¡Tienes todas las islas!</b></div>';
-  modal(`<h2>Mis islas</h2><p style="margin:0 0 10px;font-weight:700">${ISLAND.vol}: ${ISLAND.perk}</p><div class="isg">${cards}${lock}</div>`);
+  const fi=ISLANDS.findIndex(d=>d.special==='feria'),feria=fi>=0&&!S.owned.includes(fi)?`<div class="isc lockc feriac"><div class="q">🎡</div><b>¡Isla Feria!</b><div class="req" style="margin:6px 0;font-size:13px">Un parque de atracciones entero. No necesitas nivel: solo monedas.</div><button class="b3 g" id="uF" style="font-size:13px;padding:4px 10px;min-height:34px" ${S.coins>=FERIA_COST?'':'disabled'}>Comprar · ${FERIA_COST.toLocaleString('es-ES')} monedas</button></div>`:'';
+  modal(`<h2>Mis islas</h2><p style="margin:0 0 10px;font-weight:700">${ISLAND.vol}: ${ISLAND.perk}</p><div class="isg">${cards}${lock}${feria}</div>`);
   $('parch').querySelectorAll('[data-th]').forEach(cv=>{const i=+cv.dataset.th;cv.width=480;cv.height=300;const bl=(i===S.isl?S.b:((S.other||{})[i]||{}).b||[]).filter(b=>IT[b.id]).map(b=>[b.id,b.x,b.y,b.u||0,b.r?1:0]);cv._t=(i===S.isl?S.trash:((S.other||{})[i]||{}).trash||[]).map(r=>[r.x,r.y,r.t]);drawSnap(cv,i,bl,1.3)});
   $('parch').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goIsland(+b.dataset.go));
+  if($('uF'))$('uF').onclick=()=>{if(S.coins<FERIA_COST){toast('No tienes monedas suficientes');return}S.coins-=FERIA_COST;S.owned.push(fi);gain(150);save();hud();goIsland(fi,true);if(STORY.feria&&!(S.story||{}).feria)setTimeout(()=>playStory('feria'),2600)};
   if($('uC')){$('uC').onclick=()=>unlockIsland('c');$('uS').onclick=()=>unlockIsland('s');$('uD').onclick=()=>unlockIsland('d')};return;
   const e=EXP[S.ring];if(!e){modal('<h2>¡Isla completa!</h2><p>Ya has ampliado toda la isla.</p><div class="btns"><button class="b3 g" id="mOk">Vale</button></div>');$('mOk').onclick=closeM;return}
   const okL=S.lvl>=e.lvl,okC=S.coins>=e.cost;
@@ -1497,6 +1501,10 @@ const STORY={
  c6:{t:'Capítulo 5: Rumbo al atolón',sc:[
   {w:'koa',e:'a',bg:'',x:'¡Ya casi lo tenemos! Cada isla feliz hace que Don Hormigón se ponga más gris que su cemento.'},
   {w:'mau',e:'b',bg:'st_volcano',x:'TU RESORT YA SE OYE REÍR DESDE EL FONDO DEL MAR. SIGUE ASÍ.'}]},
+ feria:{t:'Capítulo especial: ¡La Isla Feria!',sc:[
+  {w:'nalu',e:'b',bg:'st_arrive',x:'¡Agárrate, jefe! Esta isla la usaba tu tía para las fiestas de verano. ¡Tenía hasta una noria!'},
+  {w:'horm',e:'b',bg:'st_cement',x:'¡Ja! Llegas tarde. Pensaba montar aquí la Feria del Cemento: ¡tiovivos de hormigón y una noria de ladrillo!'},
+  {w:'koa',e:'b',bg:'',x:'¡Cruac! ¿Una noria de ladrillo? ¡Qué aburrimiento! Vamos a llenar esto de atracciones de verdad. ¡Que empiece la fiesta!'}]},
  c7:{t:'Capítulo final: El Gran Atolón',sc:[
   {w:'horm',e:'a',bg:'st_cement',x:'¡NOOO! ¡Mis excavadoras se han hundido en la arena! ¡¿Quién iba a querer cemento teniendo esta playa?!'},
   {w:'mau',e:'b',bg:'st_volcano',x:'LAS ISLAS ESTÁN A SALVO. LA ALEGRÍA HA VUELTO. ERES DIGNO HEREDERO DE LANI.'},
@@ -1516,10 +1524,10 @@ function playStory(key,done){const ch=STORY[key];if(!ch)return done&&done();let 
     $('stS').onclick=next;$('stNext').onclick=()=>{if(typing){clearInterval(typing);typing=null}i++;if(i>=ch.sc.length)finish();else show()};$('stSkip').onclick=finish};
   const finish=()=>{clearInterval(typing);S.story=S.story||{};S.story[key]=1;save();closeM();done&&done()};show()}
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='hStory')showStoryMenu()});
-function showStoryMenu(){const seen=S.story||{},keys=Object.keys(STORY).filter(k=>k==='intro'||seen[k]||+k.slice(1)<=S.owned.length);
+function showStoryMenu(){const seen=S.story||{},keys=Object.keys(STORY).filter(k=>k==='intro'||seen[k]||+k.slice(1)<=S.owned.filter(i=>!(ISLANDS[i]||{}).special).length);
   modal(`<h2>La historia</h2><div class="stlist">${keys.map(k=>`<button class="b3 g" data-st="${k}" style="font-size:15px">${STORY[k].t}<span>▶</span></button>`).join('')}</div><p style="font-weight:700;color:#8a5a2b;font-size:13px;margin:10px 0 0">Desbloquea islas para descubrir nuevos capítulos.</p>`);
   $('parch').style.width='min(440px,100%)';$('parch').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>playStory(b.dataset.st,showStoryMenu))}
-function storyCheck(){const n=S.owned.length,k='c'+n;if(STORY[k]&&!(S.story||{})[k])setTimeout(()=>playStory(k),2600)}
+function storyCheck(){const n=S.owned.filter(i=>!(ISLANDS[i]||{}).special).length,k='c'+n;if(STORY[k]&&!(S.story||{})[k])setTimeout(()=>playStory(k),2600)}
 
 // ---- cofres sorpresa ----
 let CHS=[];const BKI=new Image();BKI.src='ui/jz_basket.webp';const CHI=new Image();CHI.src='ui/en_chest.webp';
