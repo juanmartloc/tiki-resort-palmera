@@ -755,6 +755,7 @@ const ripe=b=>{const tr=TREES[b.id];return tr&&!b.nb&&b.gr>=tr.t};
  let full=0;for(const b of S.b){const it=IT[b.id];if(!it.inc)continue;const cp=capOf(b),add=Math.min(cp-(b.s||0),cp*el/FILL_S);if(add>0){b.s=(b.s||0)+add;got+=add}if(b.s>=cp-.5)full++}
  if(got>=1)setTimeout(()=>toast(`Mientras no estabas, tus atracciones han generado ${Math.floor(got)} monedas`+(full?` · ${full} ${full>1?'están llenas':'está llena'}: ¡recoge para que sigan produciendo!`:'')),600);}
 
+const upAt=(id,n)=>S.b.some(b=>b.id===id&&bu(b)>=n),fSeen=()=>Object.keys(fsS().seen).length,fTier=t=>FISH.some(f=>f.t>=t&&fsS().seen[f.id]),beachN=()=>S.b.filter(b=>IT[b.id].zone).length;
 const MIS=[
  {t:'Construye 2 cabañas tiki',ids:['hut'],ok:()=>count('hut')>=2,r:100},
  {t:'Recoge 100 monedas de tus atracciones',ok:()=>ic('col')>=100,r:80},
@@ -790,7 +791,25 @@ const MIS=[
  {t:'Consigue 3 islas',ok:()=>S.owned.length>=3,r:4000,sh:10},
  {t:'Ten 50 edificios en una isla',ok:()=>S.b.length>=50,r:3000},
  {t:'Llega al nivel 15',ok:()=>S.lvl>=15,r:5000,sh:10}
-];
+,
+ {t:'Mejora el chiringuito a Bar tiki',ids:['bar'],ok:()=>upAt('bar',1),r:1500,sh:2},
+ {t:'Mejora la barbacoa a Barbacoa luau',ids:['food'],ok:()=>upAt('food',1),r:1800,sh:2},
+ {t:'Haz 3 ofrendas al volcán',ok:()=>(S.charms||0)>=3,r:1500,sh:3},
+ {t:'Prepara 5 cestas de fruta',ids:['fruit'],ok:()=>(S.bkN||0)>=5,r:1500,sh:2},
+ {t:'Pesca 10 peces',ok:()=>(S.fishN||0)>=10,r:2000,sh:3},
+ {t:'Atiende a 3 turistas VIP',ok:()=>(S.vipN||0)>=3,r:2000,sh:3},
+ {t:'Investiga el zumo de mango',ids:['juice'],ok:()=>jzS().k.includes('mango'),r:2200,sh:3},
+ {t:'Abre 5 cofres sorpresa',ok:()=>(S.chN||0)>=5,r:2200,sh:3},
+ {t:'Recoge 50 conchas en la playa de esta isla',ok:()=>ic('shc')>=50,r:2500,sh:4},
+ {t:'Descubre 6 peces distintos',ok:()=>fSeen()>=6,r:2500,sh:4},
+ {t:'Limpia 40 basuras en esta isla',ok:()=>ic('cleaned')>=40,r:2800,sh:4},
+ {t:'Pesca tu primer pez raro',ok:()=>fTier(3),r:3000,sh:5},
+ {t:'Mejora una cabaña a Villa tiki',ids:['hut'],ok:()=>upAt('hut',4),r:3500,sh:5},
+ {t:'Gira la ruleta 5 veces',ok:()=>(S.whlN||0)>=5,r:3000,sh:4},
+ {t:'Llega al nivel 18',ok:()=>S.lvl>=18,r:5000,sh:6},
+ {t:'Mejora el templo tiki al máximo',ids:['temple'],ok:()=>upAt('temple',UPN.temple.length-1),r:6000,sh:8},
+ {t:'Pesca un pez legendario',ok:()=>fTier(4),r:7000,sh:8},
+ {t:'Llega al nivel 20',ok:()=>S.lvl>=20,r:8000,dia:2}];
 
 const ic=k=>{S.isc=S.isc||{};const o=S.isc[S.isl]||{};return o[k]||0},icAdd=(k,n)=>{S.isc=S.isc||{};const o=S.isc[S.isl]=S.isc[S.isl]||{};o[k]=(o[k]||0)+n};
 const TREE3=['ftree','banana','mango'],cT=()=>count('ftree')+count('banana')+count('mango');
@@ -804,7 +823,15 @@ const MISL={
   {t:'Construye el barco pirata y las sillas voladoras',ids:['pirate','swing'],ok:()=>count('pirate')>=1&&count('swing')>=1,r:5000,sh:8},
   {t:'Recoge 10.000 monedas en la feria',ok:()=>ic('col')>=10000,r:6000,sh:10},
   {t:'Instala la torre de caída',ids:['drop'],ok:()=>count('drop')>=1,r:6000,sh:10},
-  {t:'¡Inaugura la montaña rusa!',ids:['coaster'],ok:()=>count('coaster')>=1,r:12000,dia:3}],
+  {t:'¡Inaugura la montaña rusa!',ids:['coaster'],ok:()=>count('coaster')>=1,r:12000,dia:3},
+  {t:'Abre las palomitas y el tiro al blanco',ids:['popcorn','target'],ok:()=>count('popcorn')>=1&&count('target')>=1,r:4000,sh:4},
+  {t:'Pon el puesto de globos',ids:['balloons'],ok:()=>count('balloons')>=1,r:3000,sh:3},
+  {t:'Ten 2 tiovivos',ids:['carou'],ok:()=>count('carou')>=2,r:6000,sh:5},
+  {t:'Ten 20 visitantes a la vez',ok:()=>G.length>=20,r:7000,sh:6},
+  {t:'Coloca 12 decoraciones de feria',ids:['fbench','flamp','cbin'],ok:()=>count('fbench')+count('flamp')+count('cbin')>=12,r:5000,sh:5},
+  {t:'Recoge 30.000 monedas en la feria',ok:()=>ic('col')>=30000,r:12000,sh:10},
+  {t:'Ten todas las atracciones de la feria',ok:()=>['carou','bumper','pirate','swing','fwheel','drop','coaster'].every(i=>count(i)>=1),r:20000,dia:5},
+  {t:'Ten 30 visitantes a la vez',ok:()=>G.length>=30,r:15000,sh:12,dia:2}],
  4:[{t:'Construye 3 cabañas tiki en esta isla',ids:['hut'],ok:()=>count('hut')>=3,r:400},
   {t:'Planta 4 árboles frutales',ids:TREE3,ok:()=>cT()>=4,r:400},
   {t:'Abre un puesto de zumos',ids:['juice'],ok:()=>count('juice')>=1,r:500},
@@ -815,7 +842,20 @@ const MISL={
   {t:'Monta el escenario luau',ids:['stage'],ok:()=>count('stage')>=1,r:1200},
   {t:'Levanta el templo tiki',ids:['temple'],ok:()=>count('temple')>=1,r:1500},
   {t:'Recoge 3.000 monedas en esta isla',ok:()=>ic('col')>=3000,r:2000,sh:5},
-  {t:'Ten 20 huéspedes con felicidad media del 80 %',ok:()=>G.length>=20&&happyAvg()>=80,r:2500,sh:8}],
+  {t:'Ten 20 huéspedes con felicidad media del 80 %',ok:()=>G.length>=20&&happyAvg()>=80,r:2500,sh:8},
+  {t:'Mejora una cabaña a Cabaña del capitán',ids:['hut'],ok:()=>upAt('hut',2),r:1500,sh:2},
+  {t:'Pon 4 hamacas o tumbonas',ids:['hammock','hammock2','lounger','lounger2'],ok:()=>count('hammock')+count('hammock2')+count('lounger')+count('lounger2')>=4,r:1500,sh:2},
+  {t:'Abre 2 heladerías',ids:['ice'],ok:()=>count('ice')>=2,r:1800,sh:2},
+  {t:'Recoge fruta 20 veces en esta isla',ok:()=>ic('harv')>=20,r:2000,sh:3},
+  {t:'Limpia 25 basuras en esta isla',ok:()=>ic('cleaned')>=25,r:2000,sh:3},
+  {t:'Recoge 30 conchas en esta isla',ok:()=>ic('shc')>=30,r:2200,sh:3},
+  {t:'Construye una Torre tiki',ids:['hotel'],ok:()=>count('hotel')>=1,r:2500,sh:3},
+  {t:'Mejora el puesto de zumos a Gran bar de zumos',ids:['juice'],ok:()=>upAt('juice',2),r:3000,sh:4},
+  {t:'Ten 6 tótems tiki',ids:['totem','totem2','totem3'],ok:()=>count('totem')+count('totem2')+count('totem3')>=6,r:3000,sh:4},
+  {t:'Mejora el escenario luau',ids:['stage'],ok:()=>upAt('stage',1),r:3500,sh:4},
+  {t:'Ten 15 huéspedes con felicidad media del 85 %',ok:()=>G.length>=15&&happyAvg()>=85,r:4000,sh:5},
+  {t:'Recoge 8.000 monedas en esta isla',ok:()=>ic('col')>=8000,r:5000,sh:6},
+  {t:'Ten 25 huéspedes a la vez',ok:()=>G.length>=25,r:6000,sh:8,dia:1}],
  5:[{t:'Construye 2 bungalows',ids:['bunga'],ok:()=>count('bunga')>=2,r:800},
   {t:'Abre 2 puestos de zumos',ids:['juice'],ok:()=>count('juice')>=2,r:800},
   {t:'Construye un helipuerto',ids:['heli'],ok:()=>count('heli')>=1,r:1000},
@@ -826,7 +866,19 @@ const MISL={
   {t:'Ten 25 huéspedes a la vez',ok:()=>G.length>=25,r:2000},
   {t:'Coloca la fuente de bambú y la cascada de piedra',ids:['fount','fount2'],ok:()=>count('fount')>=1&&count('fount2')>=1,r:1500},
   {t:'Recoge 6.000 monedas en esta isla',ok:()=>ic('col')>=6000,r:3000,sh:8},
-  {t:'Mejora el templo tiki al máximo',ids:['temple'],ok:()=>S.b.some(b=>b.id==='temple'&&(b.u||0)>=maxU(b)-1),r:4000,sh:10}],
+  {t:'Mejora el templo tiki al máximo',ids:['temple'],ok:()=>S.b.some(b=>b.id==='temple'&&(b.u||0)>=maxU(b)-1),r:4000,sh:10},
+  {t:'Mejora un bungalow',ids:['bunga'],ok:()=>upAt('bunga',1),r:2000,sh:2},
+  {t:'Abre 2 barbacoas',ids:['food'],ok:()=>count('food')>=2,r:2000,sh:2},
+  {t:'Construye una piscina y mejórala',ids:['pool'],ok:()=>upAt('pool',1),r:2500,sh:3},
+  {t:'Limpia 30 basuras en esta isla',ok:()=>ic('cleaned')>=30,r:2500,sh:3},
+  {t:'Recoge 40 conchas en esta isla',ok:()=>ic('shc')>=40,r:2500,sh:3},
+  {t:'Abre 2 tiendas de souvenirs',ids:['souv'],ok:()=>count('souv')>=2,r:3000,sh:3},
+  {t:'Mejora el helipuerto',ids:['heli'],ok:()=>upAt('heli',1),r:3500,sh:4},
+  {t:'Planta 10 árboles frutales',ids:['ftree','banana','mango','coco','banpalm'],ok:()=>count('ftree')+count('banana')+count('mango')+count('coco')+count('banpalm')>=10,r:3500,sh:4},
+  {t:'Ten 30 huéspedes a la vez',ok:()=>G.length>=30,r:4500,sh:5},
+  {t:'Mejora la Torre tiki dos veces',ids:['hotel'],ok:()=>upAt('hotel',2),r:5000,sh:6},
+  {t:'Recoge 12.000 monedas en esta isla',ok:()=>ic('col')>=12000,r:6000,sh:6},
+  {t:'Ten 25 huéspedes con felicidad media del 90 %',ok:()=>G.length>=25&&happyAvg()>=90,r:8000,sh:8,dia:2}],
  6:[{t:'Pon una sombrilla con tumbonas en la playa',ids:['umbrella'],ok:()=>count('umbrella')>=1,r:800},
   {t:'Abre el chiringuito de playa',ids:['beachbar'],ok:()=>count('beachbar')>=1,r:1000},
   {t:'Coloca la torre de socorrista',ids:['lifeguard'],ok:()=>count('lifeguard')>=1,r:1000},
@@ -838,7 +890,18 @@ const MISL={
   {t:'Ten 8 edificios de playa o de agua',ok:()=>S.b.filter(b=>IT[b.id].zone).length>=8,r:3000},
   {t:'Recoge 20 basuras en esta isla',ok:()=>ic('cleaned')>=20,r:2000},
   {t:'Ten 30 huéspedes a la vez',ok:()=>G.length>=30,r:4000,sh:10},
-  {t:'Recoge 10.000 monedas en esta isla',ok:()=>ic('col')>=10000,r:6000,sh:15}]};
+  {t:'Recoge 10.000 monedas en esta isla',ok:()=>ic('col')>=10000,r:6000,sh:15},
+  {t:'Abre la ducha de bambú y la hoguera',ids:['shower','bonfire'],ok:()=>count('shower')>=1&&count('bonfire')>=1,r:2500,sh:3},
+  {t:'Abre el alquiler de surf',ids:['surf'],ok:()=>count('surf')>=1,r:2500,sh:3},
+  {t:'Monta la cabaña de masajes',ids:['massage'],ok:()=>count('massage')>=1,r:3000,sh:3},
+  {t:'Pon los kayaks e hidropedales',ids:['kayak'],ok:()=>count('kayak')>=1,r:3500,sh:4},
+  {t:'Lanza el barco de fondo de cristal',ids:['glassboat'],ok:()=>count('glassboat')>=1,r:4000,sh:4},
+  {t:'Construye 3 bungalows sobre el agua',ids:['wbunga'],ok:()=>count('wbunga')>=3,r:5000,sh:5},
+  {t:'Ten 14 edificios de playa o de agua',ok:()=>beachN()>=14,r:5000,sh:5},
+  {t:'Recoge 60 conchas en esta isla',ok:()=>ic('shc')>=60,r:5000,sh:6},
+  {t:'Limpia 40 basuras en esta isla',ok:()=>ic('cleaned')>=40,r:5500,sh:6},
+  {t:'Recoge 20.000 monedas en esta isla',ok:()=>ic('col')>=20000,r:8000,sh:8},
+  {t:'Ten 30 huéspedes con felicidad media del 90 %',ok:()=>G.length>=30&&happyAvg()>=90,r:12000,sh:10,dia:3}]};
 function migrMis(){if(S.misV)return;S.misV=1;S.mis=S.mis||{};S.isc=S.isc||{};const mi=S.mi||0;for(const i of (S.owned||[S.isl])){if(ISLANDS[i]&&!ISLANDS[i].tier){S.mis[i]=mi;S.isc[i]={col:S.col||0,shc:S.shc||0,harv:S.harv||0,cleaned:S.cleaned||0}}}}
 const curMIS=()=>MISL[S.isl]||MIS,miGet=()=>{S.mis=S.mis||{};return S.mis[S.isl]||0},miInc=()=>{S.mis=S.mis||{};S.mis[S.isl]=miGet()+1};
 const misIds=()=>{const m=curMIS()[miGet()];return m&&m.ids?m.ids:[]};
@@ -1257,7 +1320,7 @@ function update(dt){time+=dt;vipTick(dt);S.pt=(S.pt||0)+dt;const cap=capacity(),
     else g.hp=Math.min(100,g.hp+2+ap*.03);
     g.v++;pickTarget(g)}
   for(let i=FX.length-1;i>=0;i--){FX[i].t+=dt;if(FX[i].t>1.2)FX.splice(i,1)}
-  tick+=dt;if(tick>.5){tick=0;for(const b of S.b)if(b.ut&&b.ut<=Date.now()){const nb=b.nb;b.u=b.nu||0;delete b.ut;delete b.nu;delete b.nb;if(!b.u)delete b.u;toast(nb?`¡Construcción terminada: ${bname(b)}!`:`¡Obra terminada: ${bname(b)}!`);const p=center(b);FX.push({x:p.x,y:p.y-60,t:0,txt:'★',col:'#ffd166'});gain(20);save()}const m=curMIS()[miGet()];if(m&&m.ok()){S.coins+=m.r;S.shells+=m.sh||0;S.dia=(S.dia||0)+(m.dia||0);gain(Math.ceil(m.r/5));toast(`Misión completada: +${m.r} monedas${m.sh?` y ${m.sh} conchas`:''}`);miInc();if(miGet()>=curMIS().length){S.dia=(S.dia||0)+3;setTimeout(()=>toast('🏅 ¡Todas las misiones de la isla! +3 diamantes'),2200)}showMis();buildShop();save()}hud()}
+  tick+=dt;if(tick>.5){tick=0;for(const b of S.b)if(b.ut&&b.ut<=Date.now()){const nb=b.nb;b.u=b.nu||0;delete b.ut;delete b.nu;delete b.nb;if(!b.u)delete b.u;toast(nb?`¡Construcción terminada: ${bname(b)}!`:`¡Obra terminada: ${bname(b)}!`);const p=center(b);FX.push({x:p.x,y:p.y-60,t:0,txt:'★',col:'#ffd166'});gain(20);save()}const m=curMIS()[miGet()];if(m&&m.ok()){S.coins+=m.r;S.shells+=m.sh||0;S.dia=(S.dia||0)+(m.dia||0);gain(Math.ceil(m.r/5));toast(`Misión completada: +${m.r} monedas${m.sh?` y ${m.sh} conchas`:''}${m.dia?` y ${m.dia} 💎`:''}`);miInc();if(miGet()>=curMIS().length){S.dia=(S.dia||0)+3;setTimeout(()=>toast('🏅 ¡Todas las misiones de la isla! +3 diamantes'),2200)}showMis();buildShop();save()}hud()}
   wantT-=dt;if(wantT<=0){wantT=25;const miss=WANTS.filter(w=>!has(w)&&G.some(g=>g.want===w));if(miss.length&&G.length>2)toast(`Tus turistas piden: ${CAT[miss[0]][0].toLowerCase()}`)}
 }
 
@@ -1853,7 +1916,7 @@ $('strkBtn').onclick=showDaily;strkUI();setInterval(strkUI,60000);
 let misSeen=-1;$('misBtn').onclick=()=>{misSeen=S.isl+':'+miGet();$('misDot').hidden=true;$('misBtn').classList.remove('new');showMisMenu(S.isl)};
 function showMisMenu(isl){const L=MISL[isl]||MIS,pr=Math.min(L.length,(S.mis||{})[isl]||0),here=isl===S.isl,pct=Math.round(pr/L.length*100);
   const own=[...S.owned].sort((a,b)=>(ISLANDS[a].tier||1)-(ISLANDS[b].tier||1)||a-b);
-  const rw=m=>`<span class="mrw"><span class="coin"></span>${m.r.toLocaleString('es-ES')}${m.sh?`<span class="shell"></span>${m.sh}`:''}</span>`;
+  const rw=m=>`<span class="mrw"><span class="coin"></span>${m.r.toLocaleString('es-ES')}${m.sh?`<span class="shell"></span>${m.sh}`:''}${m.dia?`<span class="dia"></span>${m.dia}`:''}</span>`;
   const row=(m,i)=>{const st=i<pr?'done':i===pr?'now':'todo';
     return `<div class="mrow ${st}"><span class="mst"><img src="ui/mm_${st==='done'?'ok':st==='now'?'spy':'lock'}.webp" alt=""></span><div class="mtx"><b>${i+1}. ${m.t}</b>${st==='now'?`<small>${here?'Tu misión actual · '+progTxt(misProg(m)):'Misión actual de esta isla'}</small>`:st==='done'?'<small>Completada</small>':''}</div>${rw(m)}${st==='now'&&here&&m.ids?`<button class="b3 g mgo" data-go="1">Ir a la tienda</button>`:''}</div>`};
   const sec=(t,arr)=>arr.length?`<h4 class="msec">${t}</h4>${arr.join('')}`:'';
