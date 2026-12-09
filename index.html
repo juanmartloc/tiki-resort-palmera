@@ -452,6 +452,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 .wkm{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;text-align:left;margin:0 0 6px}.wkm img{width:96px;height:auto}
 .wkt{font-weight:800;margin:0 0 6px;font-size:15px;line-height:1.3}.wks{font-weight:700;margin:0;font-size:13px;color:#8a5a2b;display:flex;align-items:center;gap:3px;flex-wrap:wrap}.wks .shell,#wkHire .shell{width:18px;height:18px;display:inline-block;vertical-align:middle}
+.chbox{display:grid;place-items:center;height:150px}.chbox img{max-width:150px;max-height:140px;width:auto;height:auto}.chtxt{font-weight:800;font-size:16px;text-align:center;min-height:2.6em;margin:4px 0 10px}
+.shake{animation:shk .18s linear infinite}@keyframes shk{0%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-2px)}100%{transform:rotate(-6deg)}}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
 #clouds{position:fixed;inset:0;z-index:60;pointer-events:all;overflow:hidden}
 #clouds .cwash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#fff 40%,#eaf6ff);opacity:0;transition:opacity .45s ease .45s}
 #clouds.in .cwash{opacity:1}
@@ -1085,6 +1088,7 @@ function render(){const c=cx,nt=night();L=[];c.setTransform(dpr,0,0,dpr,0,0);c.c
   if(tool&&tool!=='none'){c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;for(const[x,y]of tiles){if(!(IT[tool]?tileOK(tool,x,y):own(x,y))||T[y*N+x]===3||OCC.has(x+','+y))continue;const p=iso(x+.5,y+.5);rdia(c,p.x,p.y,TW/2-2,TH/2-1,5);if(IT[tool]&&IT[tool].zone){c.fillStyle=IT[tool].zone==='water'?'rgba(255,255,255,.28)':'rgba(110,220,80,.32)';c.fill();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.5}c.stroke()}}
   if(tool==='expand'&&S.ring<EXP.length){const nr=4.8+(S.ring+1)*1.6;for(const[x,y]of tiles){const d=DI[y*N+x];if(d>R()&&d<=nr&&T[y*N+x]!==3){const p=iso(x+.5,y+.5);dia(c,p.x,p.y,32,16);c.fillStyle='rgba(255,220,80,.4)';c.fill()}}}
   for(const s of SH)shellDraw(c,s);
+  for(const ch of CHS)chestDraw(c,ch);
   const gid=tool==='move'&&moving?moving.id:(tool&&IT[tool]?tool:null);
   if(hover&&gid){const it=IT[gid],ok=canPlace(gid,hover.x,hover.y,moving);for(let i=0;i<it.sz;i++)for(let j=0;j<it.sz;j++){const p=iso(hover.x+i+.5,hover.y+j+.5);rdia(c,p.x,p.y,TW/2-1,TH/2-.5,6);c.fillStyle=ok?'rgba(80,255,120,.45)':'rgba(255,60,60,.45)';c.fill()}}
   if(hover&&(tool==='sell'||(tool==='move'&&!moving))){const bb=OCC.get(hover.x+','+hover.y);if(bb){const z=IT[bb.id].sz;for(let i=0;i<z;i++)for(let j=0;j<z;j++){const p=iso(bb.x+i+.5,bb.y+j+.5);dia(c,p.x,p.y,TW/2,TH/2);c.fillStyle=tool==='sell'?'rgba(255,60,60,.45)':'rgba(255,220,80,.5)';c.fill()}}}
@@ -1126,8 +1130,9 @@ function click(sx,sy){const w=toWorld(sx,sy),t=toTile(w);
   if(tool&&IT[tool]){if(canPlace(tool,t.x,t.y)){const it=IT[tool];S.coins-=it.cost;{const bt=bTime(tool);S.b.push({id:tool,x:t.x,y:t.y,s:0,nb:1,nu:0,uT:bt*1000,ut:Date.now()+bt*1000})}reocc();G.forEach(o=>{const p=route(o);if(p)o.path=p;else pickTarget(o)});gain(Math.ceil(it.cost/10));const p=center(S.b[S.b.length-1]);FX.push({x:p.x,y:p.y-20,t:0,txt:'-'+it.cost,col:'#fff'});tool=null;save();hud();buildShop()}
     else if(hasTrash(t.x,t.y))toast('Limpia primero la basura');else if(S.coins<IT[tool].cost)toast('No tienes monedas suficientes');else if(IT[tool].zone==='water')toast(T[t.y*N+t.x]===7?'Ponlo pegado a la orilla para que lleguen los turistas':'Este edificio va en el agua de la laguna');else if(IT[tool].zone==='beach')toast('Este edificio va en la arena de la playa');else if(!own(t.x,t.y)&&land(t.x,t.y))toast('Ese terreno aún no es tuyo: amplía la isla');return}
   if(tool==='sell'){const bb=OCC.get(t.x+','+t.y);if(bb){collect(bb);const back=Math.floor(IT[bb.id].cost/2);S.coins+=back;S.b.splice(S.b.indexOf(bb),1);reocc();toast(`Vendido: +${back} monedas`);save();hud();buildShop()}return}
-  for(let i=0;i<S.trash.length;i++){const r=S.trash[i],p=iso(r.x+.5,r.y+.5);if((r.x===t.x&&r.y===t.y)||Math.hypot(w.x-p.x,w.y-(p.y-16))<24){cleanTrash(i);return}}
-  for(const bb of S.b){if(!(bb.s>=1)&&!ripe(bb))continue;const p=center(bb),by=p.y-hgt(bb)-16;if(Math.hypot(w.x-p.x,w.y-by)<20&&collect(bb))return}
+  for(let i=0;i<CHS.length;i++){const ch=CHS[i],p=iso(ch.x+.5,ch.y+.5);if(ch.isl===S.isl&&Math.hypot(w.x-p.x,w.y-(p.y-14))<24){CHS.splice(i,1);openChest();return}}
+  for(let i=0;i<S.trash.length;i++){const r=S.trash[i],p=iso(r.x+.5,r.y+.5);if((r.x===t.x&&r.y===t.y)||Math.hypot(w.x-p.x,w.y-(p.y-16))<24){cleanTrash(i);chestRoll(r.x,r.y,.1);return}}
+  for(const bb of S.b){if(!(bb.s>=1)&&!ripe(bb))continue;const p=center(bb),by=p.y-hgt(bb)-16,rp=ripe(bb);if(Math.hypot(w.x-p.x,w.y-by)<20&&collect(bb)){if(rp)chestRoll(bb.x,bb.y,.08);return}}
   for(let i=0;i<SH.length;i++){const sp=ISLAND.sand[SH[i].i]||[0,0],p=ipx(sp[0],sp[1]);if(Math.hypot(w.x-p.x,w.y-p.y+10)<18){SH.splice(i,1);S.shells++;S.shc=(S.shc||0)+1;icAdd('shc',1);gain(2);FX.push({x:p.x,y:p.y-14,t:0,txt:'+1 concha',col:'#ffd6e0'});save();hud();buildShop();return}}
   {const bb=hitB(w)||OCC.get(t.x+','+t.y);if(bb){if(!collect(bb))showCtx(bb);return}}
   if(boatHit(w)){showExpand();return}
@@ -1325,6 +1330,22 @@ function showJuice(){jzTick();const z=jzS(),lv=jzMax();
 
 function shopOpen(o){$('shopP').classList.toggle('open',o);$('shopBg').classList.toggle('on',o);$('shopBtn').classList.toggle('on',o)}
 $('shopBtn').onclick=()=>shopOpen(!$('shopP').classList.contains('open'));$('shopX').onclick=()=>shopOpen(false);$('shopBg').onclick=()=>shopOpen(false);
+// ---- cofres sorpresa ----
+let CHS=[];const CHI=new Image();CHI.src='ui/en_chest.webp';
+function chestRoll(x,y,pr){if(location.hash==='#chest')pr=1;if(CHS.filter(c=>c.isl===S.isl).length>=3||Math.random()>=pr)return;let best=null;for(let r=0;r<=2&&!best;r++)for(let dy=-r;dy<=r&&!best;dy++)for(let dx=-r;dx<=r;dx++){const a=x+dx,b=y+dy;if(walkable(a,b)&&!hasTrash(a,b)&&!CHS.some(c=>c.x===a&&c.y===b)){best={x:a,y:b};break}}
+  if(!best)return;CHS.push({...best,t:0,isl:S.isl});const p=iso(best.x+.5,best.y+.5);FX.push({x:p.x,y:p.y-50,t:0,txt:'¡Un cofre!',col:'#ffd54a'})}
+function chestDraw(c,ch){if(ch.isl!==S.isl)return;ch.t+=1/60;const p=iso(ch.x+.5,ch.y+.5),bob=Math.abs(Math.sin(time*3+ch.x))*-4,w=34;shadow(c,p.x,p.y,14);
+  c.save();c.translate(p.x,p.y);c.scale(1,.5);const g=c.createRadialGradient(0,0,0,0,0,26);g.addColorStop(0,'rgba(255,220,90,.6)');g.addColorStop(1,'rgba(255,220,90,0)');c.fillStyle=g;c.fillRect(-26,-26,52,52);c.restore();
+  if(CHI.complete&&CHI.naturalWidth){const h=w*CHI.height/CHI.width;c.drawImage(CHI,p.x-w/2,p.y-h+4+bob,w,h)}
+  if(Math.sin(time*5+ch.y)>.6){c.strokeStyle='#fff';c.lineWidth=1.6;const sx=p.x+12,sy=p.y-30+bob;c.beginPath();c.moveTo(sx-4,sy);c.lineTo(sx+4,sy);c.moveTo(sx,sy-4);c.lineTo(sx,sy+4);c.stroke()}}
+function openChest(){const k=1+(S.lvl||1)*.12,r=Math.random();let rw;
+  if(r<.55)rw={c:Math.round((60+Math.random()*120)*k)};else if(r<.8)rw={sh:1+((Math.random()*3)|0)};else if(r<.95)rw={f:5+((Math.random()*6)|0)};else rw={c:Math.round(400*k),sh:3};
+  const txt=[rw.c?`${rw.c.toLocaleString('es-ES')} monedas`:'',rw.sh?`${rw.sh} ${rw.sh>1?'conchas':'concha'}`:'',rw.f?`${rw.f} de fruta`:''].filter(Boolean).join(' + ');
+  modal(`<h2>¡Cofre sorpresa!</h2><div class="chbox"><img id="chImg" src="ui/en_chest.webp" alt="" class="shake"></div><p id="chTxt" class="chtxt">Abriendo…</p><div class="btns"><button class="b3 g" id="chOk" disabled>¡Genial!</button></div>`);
+  $('parch').style.width='min(360px,100%)';
+  setTimeout(()=>{const im=$('chImg');if(!im)return;im.src='ui/en_chest_o.webp';im.classList.remove('shake');im.classList.add('pop');$('chTxt').innerHTML=`Has encontrado <b>${txt}</b>${rw.sh===3&&rw.c?' · ¡Premio gordo!':''}`;$('chOk').disabled=false},900);
+  S.coins+=rw.c||0;S.shells+=rw.sh||0;S.fruit=(S.fruit||0)+(rw.f||0);S.chN=(S.chN||0)+1;gain(4);save();setTimeout(hud,900);$('chOk').onclick=closeM}
+
 // ---- turista VIP ----
 const VIP_T=150;let vipT=location.hash==='#vip'?2:90+Math.random()*120;
 function vipTick(dt){if(G.some(g=>g.vip)||document.hidden)return;vipT-=dt;if(vipT>0)return;vipT=240+Math.random()*240;
