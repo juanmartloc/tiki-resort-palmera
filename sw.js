@@ -1,6 +1,6 @@
 // Service worker de Palmera Resort: la página siempre se pide primero a la red (así llegan las novedades al momento);
 // las imágenes y la música se guardan para que el juego cargue rápido.
-const C='palmera-v2';
+const C='palmera-v3';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;
