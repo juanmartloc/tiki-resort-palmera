@@ -1851,7 +1851,7 @@ const COLS=[
  {id:'sea',n:'Fondo marino',cc:'#2b9fd0',src:'Pesca y cofres',r:{c:2500,dia:3},p:[['clam','Almeja con perla'],['coral','Coral rojo'],['seahorse','Caballito de mar'],['star','Estrella de mar']]},
  {id:'tiki',n:'Tiki sagrado',cc:'#3f9a1c',src:'Ofrendas al volcán y cofres',r:{c:3000,dia:4},p:[['tiki_moss','Tiki de musgo'],['tiki_jade','Tiki de jade'],['tiki_feather','Tiki de plumas'],['tiki_gold','Tiki de oro']]}];
 const COL_ALL={dia:10,c:5000};
-function colS(){if(!S.col)S.col={p:{},done:{}};return S.col}
+function colS(){if(!S.album||typeof S.album!=="object")S.album={p:{},done:{}};return S.album}
 const colN=()=>Object.keys(colS().p).filter(k=>colS().p[k]>0).length,colSets=()=>Object.keys(colS().done).filter(k=>COLS.some(c=>c.id===k)).length;
 const colFull=c=>c.p.every(([id])=>colS().p[id]>0),colPc=id=>{for(const c of COLS)for(const q of c.p)if(q[0]===id)return {c,id,n:q[1]}};
 const colImg=id=>`sprites/col_${id}.webp`;
