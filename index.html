@@ -2154,6 +2154,11 @@ $('friendsBtn').onclick=showFriends;$('giftBtn').onclick=showFriends;updAcc();
 addEventListener('pagehide',()=>{cloudSave()});
 if(SB)(async()=>{try{const {data}=await SB.auth.getSession();if(data&&data.session)await onLogin(data.session.user,false)}catch(e){console.warn('sesion',e)}})();
 
+// ---- modo rodaje (#rec): solo para grabar vídeos con un script ----
+if(/#rec/.test(location.hash))window.PR={cam,get ctr(){return ctr},get S(){return S},get G(){return G},get FX(){return FX},get W(){return W},get H(){return H},IT,center,iso,hgt,
+  go:i=>goIsland0(i,false),
+  look(x,y,z){cam.z=z;cam.x=-(x-ctr.x)*z;cam.y=-(y-ctr.y)*z},
+  bpos(id){const b=S.b.find(q=>q.id===id);if(!b)return null;const p=center(b);return {x:p.x,y:p.y-hgt(b)/2}}};
 requestAnimationFrame(loop);
 }
 </script>
