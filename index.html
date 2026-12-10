@@ -2124,7 +2124,7 @@ function showLogin(mode='in'){
   $('lf').onsubmit=async e=>{e.preventDefault();const name=$('lu').value.trim(),pass=$('lp').value,err=$('lerr');err.textContent='';
     if(!/^[\p{L}0-9 _.-]{3,20}$/u.test(name)){err.textContent='El nombre debe tener entre 3 y 20 letras o números.';return}if(pass.length<6){err.textContent='La contraseña debe tener al menos 6 caracteres.';return}
     const btn=$('lf').querySelector('button');btn.disabled=true;
-    try{if(mode==='up'){const {data:ex}=await SB.from('profiles').select('id').ilike('name',name).limit(1);if(ex&&ex.length){err.textContent='Ese nombre ya está cogido. Prueba con otro.';btn.disabled=false;return}
+    try{if(mode==='up'){let taken=false;const rp=await SB.rpc('name_taken',{nm:name});if(!rp.error)taken=!!rp.data;else{const {data:ex}=await SB.from('profiles').select('id').ilike('name',name).limit(1);taken=!!(ex&&ex.length)}if(taken){err.textContent='Ese nombre ya está cogido. Prueba con otro.';btn.disabled=false;return}
         const {data,error}=await SB.auth.signUp({email:toEmail(name),password:pass});if(error)throw error;if(!data.session){err.textContent='Cuenta creada, pero hay que desactivar «Confirm email» en Supabase (mira la guía).';btn.disabled=false;return}
         MYNAME=name;await onLogin(data.user,true)}
       else{const {data,error}=await SB.auth.signInWithPassword({email:toEmail(name),password:pass});if(error){err.textContent='Nombre o contraseña incorrectos.';btn.disabled=false;return}await onLogin(data.user,false)}
